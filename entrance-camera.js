@@ -1,4 +1,4 @@
-import {mountTowers} from './towers.js?v=bff24d3c6c86'
+import {mountTowers} from './towers.js?v=a6e507ef2220'
 
 const clamp=v=>Math.max(0,Math.min(1,v))
 const smooth=(a,b,t)=>{

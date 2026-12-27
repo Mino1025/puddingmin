@@ -1,6 +1,6 @@
-import {mountFrame} from './frame.js?v=34171f39d480'
+import {mountFrame} from './frame.js?v=b45318c72557'
 import {createSnow} from './snow.js?v=739bb5189314'
-import {createCamera} from './entrance-camera.js?v=d11e904a6a79'
+import {createCamera} from './entrance-camera.js?v=aaf307b941fd'
 
 const limit=v=>Math.max(-1,Math.min(1,v))
 const threshold=Math.log(1.85)

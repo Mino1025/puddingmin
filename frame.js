@@ -124,7 +124,9 @@ export function mountFrame(layer){
       started=undefined
       return
     }
-    if(!image.naturalWidth)return
+    // ResizeObserver can run as soon as the PNG header supplies its dimensions.
+    // Only cache a painted canvas when the full image is available.
+    if(!image.complete||!image.naturalWidth)return
     const dpr=Math.min(devicePixelRatio,2)
     const w=Math.round(layer.clientWidth*dpr),h=Math.round(layer.clientHeight*dpr)
     if(canvas.width===w&&canvas.height===h&&canvas.dataset.painted){

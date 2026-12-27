@@ -175,7 +175,8 @@ export function mountTowers(scene){
     draw(c)
   }
   function ready(){
-    if(draw||!castle.naturalWidth||!foot.naturalHeight)return
+    // Either PNG may finish first. Don't bake an incomplete layer into the texture.
+    if(draw||!castle.complete||!foot.complete||!castle.naturalWidth||!foot.naturalHeight)return
     // Direct file previews may deny pixel reads. The original image and
     // its registered click targets still move together in that case.
     if(location.protocol==='file:'&&!castle.src.startsWith('data:'))return
