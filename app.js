@@ -5,7 +5,7 @@ import {createReceiver} from './receiver.js?v=c7bb5d4bfacf'
 import {mountAperture,createBaoboo} from './work-art.js?v=d76389d5ec52'
 import {createFilm} from './bb-film.js?v=af489286c757'
 import {createEntry} from './entry.js?v=8cc5c18443f4'
-import {createRoomControls} from './room-controls.js?v=2fa61d535ebb'
+import {createRoomControls} from './room-controls.js?v=ec5303231419'
 import {createWindChime} from './wind-chime.js?v=53b0469c7c21'
 const params=new URLSearchParams(location.search)
 const capture=false
@@ -39,11 +39,13 @@ async function displayScene(home){
   // Keep the artwork in place on the way back. A late decode from a previous
   // visit must never bring its subject into the next room.
   const current=++visit
+  const lateral=!home&&!!document.body.dataset.revealed
+  document.body.toggleAttribute('data-lateral',lateral)
   delete document.body.dataset.revealed
   if(home||!gestures)return
   const room=currentRoom()
   const artwork=subjects[room].querySelector('.work-media > *')
-  await Promise.allSettled([paper.decode(),artwork.decode?.(),document.fonts.load('22px "Bootzy TM"')])
+  if(!lateral)await Promise.allSettled([paper.decode(),artwork.decode?.(),document.fonts.load('22px "Bootzy TM"')])
   if(current!==visit)return
   if(!bbActive){
     const target=document.querySelector(chimeActive?'#roll-guide':'#call-guide')

@@ -17,8 +17,8 @@
 <link rel="modulepreload" href="entrance-camera.js?v=2d6f8eeefb57">
 <link rel="modulepreload" href="entry.js?v=8cc5c18443f4">
 <link rel="modulepreload" href="finger-roll.js?v=0ff4ac97670e">
-<link rel="modulepreload" href="room-gestures.js?v=82e6dafafdd6">
-<link rel="modulepreload" href="room-controls.js?v=2fa61d535ebb">
+<link rel="modulepreload" href="room-gestures.js?v=3ccc6a76fc58">
+<link rel="modulepreload" href="room-controls.js?v=ec5303231419">
 <link rel="modulepreload" href="wind-chime.js?v=53b0469c7c21">
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="castle-scene.png">
@@ -572,7 +572,6 @@ body[data-revealed=chime]:has(#roll-guide:not(.mirrored)) .demonstration{transfo
   50%{transform:translate(157px,47px) rotate(10deg)}
 }
 @keyframes hint-arrival{from{opacity:0}}
-@keyframes slide-subject{from{translate:var(--slide-from) 0;opacity:0}to{translate:0 0;opacity:1}}
 @media(prefers-reduced-motion:no-preference){
   .work-cue{animation:hint-arrival .46s ease-out .48s backwards}
   body[data-revealed=phone] .demonstration{animation:lift-hand 3.32s ease-in-out .48s infinite backwards}
@@ -582,10 +581,7 @@ body[data-revealed=chime]:has(#roll-guide:not(.mirrored)) .demonstration{transfo
   body[data-revealed=chime] .contour{animation:roll-digit 3.9s ease-in-out var(--delay) infinite}
   body[data-revealed=chime] .crease{animation:roll-crease 3.9s ease-in-out var(--delay) infinite}
   .caressing{animation:caress-bb 2.1s ease-in-out infinite}
-  body[data-swipe=left]{--slide-from:20vw}
-  body[data-swipe=right]{--slide-from:-20vw}
-  body[data-swipe][data-revealed] .work-layout{
-    animation:slide-subject .55s cubic-bezier(.22,.7,.25,1) backwards}
+
 }
 #camera{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;
   display:block;width:clamp(144px,11.743vw,320px);aspect-ratio:225.4668/43.5557;
@@ -598,6 +594,15 @@ body.has-scenes #camera[aria-pressed=true]{display:none}
    navigation stay on the viewport while later sections flow below it. */
 html:has(body.has-scenes){scrollbar-width:none}
 body.has-scenes:not(.is-entry){height:auto;overflow:clip visible;overscroll-behavior-y:none;touch-action:pan-x pan-y}
+/* Use the real artwork on both sides of the seam. The header stays fixed. */
+#room-stage{touch-action:pan-y pinch-zoom}
+#room-stage [data-sliding]{visibility:visible;will-change:translate}
+#room-stage :is(#bb-page,#wind-chime)[data-sliding]{display:grid}
+#room-stage[data-moving] :is(.work-layout,#call-guide,#roll-guide),
+body[data-lateral] #room-stage :is(.work-layout,#call-guide,#roll-guide,.work-cue){
+  animation:none;opacity:1}
+#room-stage[data-moving] .work-cue{visibility:hidden}
+#room-stage[data-moving]{user-select:none;cursor:grabbing}
 #room-stage{position:relative;height:100vh;height:100dvh;overflow:clip}
 .has-scenes #room-stage :is(main,#bb-page,#wind-chime,#call-guide,#project){position:absolute}
 .room-content{display:none;position:relative;background-attachment:fixed}
@@ -712,6 +717,6 @@ body[data-panel] :is(#camera-frame,#home-gesture,#camera,body>canvas){visibility
 }
 @media(prefers-reduced-motion:reduce){#letter.opening *{animation-duration:1ms}}
 </style>
-<script type="module" src="app.js?v=7a2a5edfc225"></script>
+<script type="module" src="app.js?v=9f9d0b7cde99"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

@@ -54,7 +54,7 @@ export function petStroke(){
   return {move,reset}
 }
 
-function swipe(history,h,now,stroking){
+function swipe(history,h,now,stroking,track){
   for(const from of history){
     const ms=now-from.time
     if(ms<90)break
@@ -63,20 +63,28 @@ function swipe(history,h,now,stroking){
     // For a downward sweep the fingers can point up or sideways. While a
     // palm is stroking BB, only a clear downward translation can navigate.
     if(dy>Math.max(reach,.224,ms*.00055)&&dy>ax*1.28&&from.y<.09)return 'down'
-    if(!stroking&&h.upright&&from.upright&&ax>Math.max(reach,ms*.00064)&&ax>Math.abs(dy)*1.65)
-      return dx<0?'left':'right'
+    if(!stroking&&h.upright&&from.upright&&ax>Math.max(.105,ms*.00035)&&ax>Math.abs(dy)*2){
+      // Keep the same origin through pauses, reversals and brief tracking gaps.
+      track.start=from
+      track.reach=Math.max(.44,Math.min(.53,(h.size+from.size)*1.15))
+      break
+    }
   }
   return ''
 }
 
-export function createRoomGestures(){
-  let tracks=[],quietUntil=0
-  function reset(until=0){tracks=[];quietUntil=until}
+export function createRoomGestures(preview=()=>{}){
+  let tracks=[],quietUntil=0,owner=null
+  function reset(until=0){tracks=[];quietUntil=until;owner=null}
   function update(hands,now,bb){
     if(now<quietUntil)return ''
     // Match by position. A palm seen edge-on can change Left/Right labels
     // several times during a single stroke, or drop out during a fast swipe.
     tracks=tracks.filter(t=>now-t.time<300)
+    if(owner&&!tracks.includes(owner)){
+      owner=null
+      preview(0)
+    }
     const pairs=[]
     for(const t of tracks)for(const h of hands){
       const d=Math.hypot(t.x-h.x,t.y-h.y)
@@ -97,7 +105,7 @@ export function createRoomGestures(){
       }
       t.x=h.x;t.y=h.y;t.time=now
       t.history=t.history.filter(p=>now-p.time<490)
-      if(bb){
+      if(bb&&!owner){
         const contact=onHead(h.touchX,h.touchY)
         if(contact&&h.flat)t.strokingUntil=now+370
         // Fingers can travel just beyond the edge before turning back.
@@ -107,7 +115,23 @@ export function createRoomGestures(){
           if(t.pet.move(x,h.touchY,now)&&contact)action='pet'
         }
       }
-      if(!action)action=swipe(t.history,h,now,now<t.strokingUntil)
+      if(!owner&&!action){
+        action=swipe(t.history,h,now,now<t.strokingUntil,t)
+        if(t.start)owner=t
+      }
+      if(owner===t){
+        const dx=h.x-t.start.x,ax=Math.abs(dx)
+        if(!h.upright||now<t.strokingUntil||Math.abs(h.y-t.start.y)>Math.max(.10,ax*.62)||ax<.045){
+          owner=null
+          t.start=null
+          t.history=[]
+          preview(0)
+        }else{
+          const fraction=Math.max(0,(ax-.10)/(t.reach-.10))
+          preview(Math.sign(dx)*Math.min(1,fraction*.82))
+          if(fraction>=1)action=dx<0?'left':'right'
+        }
+      }
       if(h.upright||h.flat)t.history.push({...h,time:now})
     }
     if(action)reset(now+560)
