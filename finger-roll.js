@@ -75,6 +75,8 @@ export function createFingerRoll(){
   }
   return {
     update,reset,
+    get rolling(){return !!owner},
+    get complete(){return !!owner&&peak>=.9},
     get hand(){
       return owner?.hand ?? tracks.find(t=>t.armed && t.hand)?.hand ?? tracks.find(t=>t.hand)?.hand
     }

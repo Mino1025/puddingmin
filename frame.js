@@ -75,15 +75,28 @@ function trace(print){
 export function mountFrame(layer){
   const canvas=layer.querySelector('#entry-frame')
   const image=canvas.querySelector('img')
+  const labels=document.querySelectorAll('#home-labels span')
   const ctx=canvas.getContext('2d')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let growth,reveal,frame,started,finished=false
-  function finish(){
+  // The two vines reach Works/About at ~12% of the trace and the outer
+  // corners at ~34%. Fade each pair together as the ink passes underneath.
+  function showLabels(progress){
+    labels.forEach((label,index)=>{
+      const outer=index===0||index===labels.length-1
+      const start=outer ? .30 : .08
+      const t=Math.max(0,Math.min(1,(progress-start)/.13))
+      label.style.opacity=t*t*(3-2*t)
+    })
+  }
+  function finish(visible=true){
     cancelAnimationFrame(frame)
     growth?.remove()
     growth=null
     canvas.style.opacity=''
-    finished=true
+    showLabels(visible?1:0)
+    finished=visible
+    if(!visible)started=undefined
   }
   function animate(){
     if(finished||reduced.matches)return finish()
@@ -92,41 +105,46 @@ export function mountFrame(layer){
     }catch(error){
       if(error.name!=='SecurityError')throw error
       // Some browsers restrict pixel reads on an unpacked file:// preview.
-      canvas.animate([{opacity:0},{opacity:1}],{duration:1000})
-      return finish()
+      reveal=false
     }
     cancelAnimationFrame(frame)
-    if(!growth){
+    if(reveal&&!growth){
       growth=document.createElement('canvas')
       growth.id='frame-growth'
       layer.append(growth)
     }
-    const w=growth.width=canvas.width,h=growth.height=canvas.height
-    const out=growth.getContext('2d')
+    const w=canvas.width,h=canvas.height
+    if(growth){
+      growth.width=w
+      growth.height=h
+      reveal(0)
+    }
+    const out=growth?.getContext('2d')
     canvas.style.opacity='0'
-    reveal(0)
     started??=performance.now()
     function paint(now){
-      const t=Math.max(0,(now-started)/3200)
+      const t=Math.max(0,(now-started)/(reveal?3200:1000))
       if(t>=1)return finish()
-      out.globalCompositeOperation='copy'
-      out.drawImage(canvas,0,0)
-      out.globalCompositeOperation='destination-in'
-      out.drawImage(reveal(t-.045*Math.sin(2*Math.PI*t)),0,0,w,h)
+      const progress=t-.045*Math.sin(2*Math.PI*t)
+      showLabels(progress)
+      if(out){
+        out.globalCompositeOperation='copy'
+        out.drawImage(canvas,0,0)
+        out.globalCompositeOperation='destination-in'
+        out.drawImage(reveal(progress),0,0,w,h)
+      }else canvas.style.opacity=progress
       frame=requestAnimationFrame(paint)
     }
     frame=requestAnimationFrame(paint)
   }
   function render(){
     if(!layer.clientWidth||!layer.clientHeight){
-      finish()
-      finished=false
-      started=undefined
-      return
+      return finish(false)
     }
     // ResizeObserver can run as soon as the PNG header supplies its dimensions.
     // Only cache a painted canvas when the full image is available.
-    if(!image.complete||!image.naturalWidth)return
+    if(!image.complete)return
+    if(!image.naturalWidth)return finish()
     const dpr=Math.min(devicePixelRatio,2)
     const w=Math.round(layer.clientWidth*dpr),h=Math.round(layer.clientHeight*dpr)
     if(canvas.width===w&&canvas.height===h&&canvas.dataset.painted){
@@ -173,8 +191,9 @@ export function mountFrame(layer){
     ctx.fillRect(0,0,w,h)
     animate()
   }
-  reduced.addEventListener('change',()=>{if(reduced.matches)finish()})
+  reduced.addEventListener('change',()=>{if(reduced.matches)finish(!!layer.clientWidth)})
   image.addEventListener('load',render,{once:true})
+  image.addEventListener('error',render,{once:true})
   new ResizeObserver(render).observe(layer)
   render()
 }

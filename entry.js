@@ -1,6 +1,6 @@
-import {mountFrame} from './frame.js?v=b45318c72557'
-import {createSnow} from './snow.js?v=5c803ddfbea8'
-import {createCamera} from './entrance-camera.js?v=aaf307b941fd'
+import {mountFrame} from './frame.js?v=cfc831853a5f'
+import {createSnow} from './snow.js?v=2a40ebacf115'
+import {createCamera} from './entrance-camera.js?v=2d6f8eeefb57'
 
 const limit=v=>Math.max(-1,Math.min(1,v))
 const threshold=Math.log(1.85)
@@ -24,7 +24,6 @@ export function createEntry(start,change,initialRoom){
     if(exploring||!active)return
     exploring=true
     document.body.classList.add('exploring')
-    snow.setActive(active,exploring)
   }
   const gates=[...art.querySelectorAll('button[data-gate]')]
   let aimed=null,pinchGate='phone'
@@ -56,7 +55,7 @@ export function createEntry(start,change,initialRoom){
     camera.paint(p,mx,my)
   }
   refresh()
-  snow.setActive(active,exploring)
+  snow.setActive(active)
   new ResizeObserver(refresh).observe(scene)
 
   function show(home,next='phone'){
@@ -79,7 +78,7 @@ export function createEntry(start,change,initialRoom){
       my=lookY=originY
     }
     refresh()
-    snow.setActive(home,exploring)
+    snow.setActive(home)
     change(home,next)
   }
   function schedule(){
@@ -134,7 +133,7 @@ export function createEntry(start,change,initialRoom){
     scene.classList.toggle('approaching',p>.29)
     camera.aim(next,true)
     refresh()
-    if(to===0&&p===1)snow.setActive(true,exploring)
+    if(to===0&&p===1)snow.setActive(true)
     travel={from:p,to,began:performance.now()}
     schedule()
   }

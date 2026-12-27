@@ -14,7 +14,7 @@ const gates={
 
 export function createCamera(scene,snow){
   const art=scene.querySelector('#keyhole')
-  const frame=document.querySelector('#frame-layer')
+  const frameLayers=document.querySelectorAll('#frame-layer,#home-labels')
   // Click targets and the zoom lens share the centre of each painted opening.
   for(const button of art.querySelectorAll('[data-gate]')){
     const anchor=gates[button.dataset.gate]
@@ -39,7 +39,7 @@ export function createCamera(scene,snow){
     gate=gates[destination]
   }
   function close(){
-    frame.style.removeProperty('--frame-visibility')
+    for(const layer of frameLayers)layer.style.removeProperty('--frame-visibility')
     scene.style.filter=scene.style.scale=scene.style.opacity=''
     art.style.translate=art.style.transform=sky.style.translate=''
     gate=gates.phone
@@ -57,7 +57,8 @@ export function createCamera(scene,snow){
     // Keep the translucent edges of the blur outside the viewport.
     scene.style.scale=blur?shortSide/(shortSide-5*blur):''
     scene.style.opacity=fade?1-fade:''
-    frame.style.setProperty('--frame-visibility',1-smooth(.59,.89,p))
+    const visibility=1-smooth(.59,.89,p)
+    for(const layer of frameLayers)layer.style.setProperty('--frame-visibility',visibility)
   }
   function paint(p,mx,my){
     if(!width||!height)return

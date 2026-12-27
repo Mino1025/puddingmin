@@ -66,6 +66,7 @@ export function createCallGuide(svg){
   }
   function reset(){
     hold.reset()
+    svg.classList.remove('tracking')
     lastFrame=null
     rest.forEach(({x,y,radius},i)=>position(i,x,y,radius,false))
   }
@@ -81,6 +82,7 @@ export function createCallGuide(svg){
     const size=Math.min(width,height)
     const state=hold.update(hand,now,size)
     if(state.coasting||(!hand&&lastFrame===null))return state
+    svg.classList.toggle('tracking',!!hand)
     const dt=lastFrame===null?16:now-lastFrame
     lastFrame=now
     const weight=reduced.matches?1:1-Math.exp(-dt/(hand?66:95))

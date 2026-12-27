@@ -3,19 +3,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>puddingmin</title>
-<link rel="modulepreload" href="home-gestures.js?v=afb88e734cbd">
+<link rel="modulepreload" href="home-gestures.js?v=fe03ddb12941">
 <link rel="modulepreload" href="gesture.js?v=dc55d258373b">
-<link rel="modulepreload" href="call-guide.js?v=0f0f3b4d6a38">
-<link rel="modulepreload" href="receiver.js?v=b1f02008fa6c">
-<link rel="modulepreload" href="frame.js?v=b45318c72557">
-<link rel="modulepreload" href="snow.js?v=5c803ddfbea8">
+<link rel="modulepreload" href="call-guide.js?v=7c3e911c3d89">
+<link rel="modulepreload" href="phone-shape.js?v=55bfa46e96ef">
+<link rel="modulepreload" href="receiver.js?v=c7bb5d4bfacf">
+<link rel="modulepreload" href="work-shapes.js?v=2169f5f8d1c1">
+<link rel="modulepreload" href="work-art.js?v=d76389d5ec52">
+<link rel="modulepreload" href="bb-film.js?v=af489286c757">
+<link rel="modulepreload" href="frame.js?v=cfc831853a5f">
+<link rel="modulepreload" href="snow.js?v=2a40ebacf115">
 <link rel="modulepreload" href="towers.js?v=a6e507ef2220">
-<link rel="modulepreload" href="entrance-camera.js?v=aaf307b941fd">
-<link rel="modulepreload" href="entry.js?v=74e4203b6f79">
-<link rel="modulepreload" href="finger-roll.js?v=1a887da04f0c">
-<link rel="modulepreload" href="room-gestures.js?v=093131614fd7">
-<link rel="modulepreload" href="room-controls.js?v=5e5bfeddfafd">
-<link rel="modulepreload" href="wind-chime.js?v=cbf83a5315e3">
+<link rel="modulepreload" href="entrance-camera.js?v=2d6f8eeefb57">
+<link rel="modulepreload" href="entry.js?v=8cc5c18443f4">
+<link rel="modulepreload" href="finger-roll.js?v=0ff4ac97670e">
+<link rel="modulepreload" href="room-gestures.js?v=82e6dafafdd6">
+<link rel="modulepreload" href="room-controls.js?v=2fa61d535ebb">
+<link rel="modulepreload" href="wind-chime.js?v=53b0469c7c21">
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="castle-scene.png">
 <style>
@@ -31,12 +35,8 @@ body>canvas{z-index:3}
 body.has-scenes:not(.is-entry)>canvas{filter:drop-shadow(0 1px .38vh rgb(78 64 54 / 22%))}
 main{will-change:transform}
 main:not([hidden]){display:grid;place-items:center}
-/* A transparent 2400 × 3200 centre crop of the 8890 × 5000 Photoshop sheet.
-   Keep its pixels registered to the cover-sized paper in every frame. */
-.phone-art img{display:block;width:max(48vh,26.996625vw);height:auto;user-select:none}
 #call-guide{position:fixed;overflow:visible;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;
-  width:var(--stage);height:var(--stage);fill:none;stroke:black;stroke-width:9.5;stroke-opacity:.2}
-#call-guide .aligned{stroke:var(--ink);stroke-opacity:.6;fill:var(--ink);fill-opacity:.07}
+  width:min(100dvh,56.25vw);height:min(100dvh,56.25vw);fill:none}
 body.capture #call-guide{display:none}
 button{border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
 button:disabled{cursor:wait}
@@ -49,8 +49,7 @@ body.capture{background:#000;--ink:white;--paper:black}
 body:not(.capture){background:#f8f7f2;--ink:#504540;--paper:#f9f7f2}
 body.is-entry{background:#ecf9ff;--ink:#514f70;--paper:#ecf9ff}
 .phone-art,#bb-page,#wind-chime,.room-content{background:#f6f1dc var(--room-paper,none) center/cover no-repeat}
-.phone-art{position:absolute;inset:0;display:grid;grid-template:100% / 100%;place-items:center}
-body.has-scenes:has(#camera[aria-pressed=false]) #call-guide{visibility:hidden}
+.phone-art{position:absolute;inset:0}
 /* Keep the overscanned paper from scrolling when a door receives focus. */
 #entry{position:fixed;inset:0;overflow:hidden;overflow:clip;display:none;background:#ecf9ff;touch-action:none;isolation:isolate}
 .is-entry #entry{display:block}
@@ -77,60 +76,113 @@ body.has-scenes:has(#camera[aria-pressed=false]) #call-guide{visibility:hidden}
 body:has(#entry[data-opening=phone]) main{visibility:visible}
 body:has(#entry[data-opening]) :is(#roll-guide,#wind-wheel){pointer-events:none}
 body:has(#entry[data-opening]) #roll-guide{visibility:hidden}
-body:has(#entry[data-opening]) :is(#home-labels,#home-gesture,#camera,#project){
+body:has(#entry[data-opening]) :is(#home-labels,#home-gesture,#camera){
   opacity:0;transition:opacity .24s;pointer-events:none}
 .is-entry :is(#home-labels,#home-gesture,#camera){transition:opacity .24s}
 body:has(#entry.returning) :is(#home-labels,#home-gesture,#camera){transition:none}
+body:has(#entry.returning) #home-labels{opacity:var(--frame-visibility,1)}
 /* Leave the centre available to the two moving openings during manual zoom. */
 body:has(#entry.approaching) #camera[aria-pressed="false"]{
   opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility 0s .18s}
-body:not(.capture) #call-guide{stroke:#673e2e;stroke-opacity:.42;filter:drop-shadow(0 0 1px #fff8db)}
-#call-guide circle{vector-effect:non-scaling-stroke;stroke-width:1.25px}
-body:not(.capture) #call-guide .aligned{stroke-opacity:.85;stroke-width:2px}
-/* Side content follows the 8000 × 4500 Illustrator artboard. */
-#project{position:fixed;inset:0;pointer-events:none;color:#99766a;visibility:hidden;
-  transform:translate3d(0,100%,0);font: min(2.99vw,5.32vh)/.63 'Bootzy TM',sans-serif}
-.unlocked #project{visibility:visible;pointer-events:auto;transform:translate3d(0,0,0);
-  transition:transform 1.76s cubic-bezier(.22,.72,.2,1)}
-#project>*{position:absolute;margin:0;font:inherit;white-space:nowrap;letter-spacing:normal}
-#project h1{left:1.76%;top:3.2%}
-#project .dates{right:2.79%;top:3.2%;text-align:right}
-#project img{display:block;width:min(24.76vw,44vh);aspect-ratio:16/9;object-fit:cover}
-#project .exhibition{right:2.5%;top:12.75%}
-#project h2{left:1.76%;top:44.75%}
-#project .cover{left:1.76%;top:58.27%}
-#project .description{left:1.76%;top:85.43%;font-size:min(1.13vw,2.01vh);line-height:.97}
-#project .roles{right:2.79%;top:87.86%;text-align:right;font-size:min(1.87vw,3.32vh);line-height:.675}
-@media(prefers-reduced-motion:reduce){.unlocked #project{transition:none}}
-#wind-chime{display:none}
-body.is-chime{--ink:#715929;--paper:#faf8f4;background:#f9f7f3}
+/* website.ai, boards 7–10. All three works share the same six text positions. */
+.work-layout{position:absolute;inset:0;--u:min(.052083333vw,.092592593dvh);
+  color:#6d624d;font:calc(22 * var(--u))/calc(21 * var(--u)) 'Bootzy TM',sans-serif}
+.work-layout :is(h1,h2,p){position:absolute;margin:0;font:inherit;letter-spacing:normal}
+.work-layout :is(h1,h2){top:6.35%;font-size:calc(58 * var(--u));line-height:calc(45 * var(--u));letter-spacing:.05em}
+.work-layout h1{left:3.13%}
+.work-layout h2{right:3.03%;margin-right:-.05em;text-align:right}
+.work-layout .dates{left:3.06%;top:50.1%;transform:translateY(-50%)}
+.work-layout .roles{right:3.29%;top:50.1%;text-align:right;transform:translateY(-50%)}
+.work-layout :is(.description,.contribution){bottom:5.21%;width:calc(543 * var(--u));min-height:calc(105 * var(--u));text-align:justify}
+.work-layout .description{left:3.06%}
+.work-layout .contribution{right:3.29%}
+.work-layout p span{display:block;text-align-last:justify;white-space:nowrap}
+#project .hardware span{word-spacing:-.055em}
+/* Allow for Bootzy's browser space widths at the Illustrator line breaks. */
+:is(#bb-project,#chime-project) :is(.description,.contribution){bottom:5.32%;word-spacing:-.045em}
+#chime-project h2 span{letter-spacing:.01em}
+/* The media stays still. Only the mask and its matching ink move. */
+.work-photo{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(1080 * var(--u));
+  aspect-ratio:16/9;isolation:isolate;--reveal-photo:.82s cubic-bezier(.28,.7,.22,1)}
+body[data-revealed]:not(.is-entry) .work-photo{pointer-events:auto}
+.work-photo:focus-visible{outline:1px dashed currentColor;outline-offset:4px}
+.work-photo svg,.work-media{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.work-media{overflow:hidden}
+.work-media>*{position:absolute;left:-.7592%;top:-9.07%;width:112.5862%;height:112.5862%;
+  object-fit:cover;user-select:none}
+.photo-field{opacity:0}
+.work-line{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.work-photo[aria-pressed=true] .photo-field{opacity:1}
+.work-photo[aria-pressed=true] .work-line{stroke:#faf6e3}
+/* Keep the snap targets measurable. Only the canvas paints tracked fingertips. */
+#call-guide circle{visibility:hidden}
+#call-guide.tracking image,.unlocked #call-guide image{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  body[data-revealed] .photo-field{transition:opacity var(--reveal-photo)}
+  body[data-revealed] .work-line{transition:stroke var(--reveal-photo)}
+  #call-guide:not(.tracking) image{transition:opacity .26s ease}
+}
 :is(.is-chime,.is-bb) :is(main,#call-guide){visibility:hidden}
-#bb-page{display:none;position:fixed;inset:0;place-items:center;pointer-events:none}
+#bb-page,#wind-chime{display:none;position:fixed;inset:0;place-items:center;isolation:isolate}
 .is-bb #bb-page,body:has(#entry[data-opening=bb]) #bb-page{display:grid}
-#bb-page img{display:block;width:min(51.8vh,86vw);width:min(51.8dvh,86vw);height:auto;user-select:none}
-.is-chime #wind-chime,body:has(#entry[data-opening=chime]) #wind-chime{display:grid;position:fixed;inset:0;place-items:center;isolation:isolate}
-/* Only the transparent centre of windchrime.png turns over the shared paper. */
-#wind-wheel{width:min(46dvh,100vw);aspect-ratio:1;border-radius:50%;
-  background:var(--chime-print) center / contain no-repeat;cursor:grab;will-change:transform;touch-action:none}
+.is-chime #wind-chime,body:has(#entry[data-opening=chime]) #wind-chime{display:grid}
+#bb-art[aria-pressed=false]{cursor:grab;touch-action:none}
+#bb-art[aria-pressed=false]:active{cursor:grabbing}
+/* The guide and BB's mask share the coordinates of artboard 10. */
+#bb-guide{z-index:1;pointer-events:none;user-select:none;color:#6d624d}
+#bb-guide circle{fill:#faf7e9;fill-opacity:.96}
+#bb-art[aria-pressed=true] #bb-guide{visibility:hidden}
+/* Match the feathered 1038 × 585 window. The entire 16:9 film, including
+   the caption baseline, fits inside it. The poster uses the same crop. */
+#bb-art .work-media{background:#fbfbd6}
+#bb-art .work-media>*{inset:1.94444%;width:96.11112%;height:96.11112%;object-fit:contain}
+#bb-film:fullscreen{inset:0;width:100%;height:100%;background:black;pointer-events:auto}
+#bb-controls{display:none;position:absolute;left:50%;translate:-50% 0;top:calc(50% + 302 * var(--u));
+  width:calc(1038 * var(--u));height:clamp(26px,4dvh,50px);gap:clamp(5px,.52vw,12px);
+  align-items:center;pointer-events:auto;font:clamp(11px,1.5dvh,18px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
+body[data-revealed=bb]:not(.is-entry) #bb-art[aria-pressed=true] + #bb-controls{display:flex}
+#bb-controls button{display:grid;place-items:center;aspect-ratio:1;height:100%;flex:none}
+#bb-controls button:hover{color:#a25826}
+#bb-controls :focus-visible{outline:1px dashed currentColor;outline-offset:1px}
+#bb-controls svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bb-controls button[hidden],#bb-play[data-playing] .play,#bb-play:not([data-playing]) .pause,
+#bb-sound[aria-pressed=true] .mute,#bb-sound[aria-pressed=false] .sound{display:none}
+#bb-seek{flex:1;min-width:0;cursor:pointer;margin:0;appearance:none;height:100%;background:transparent;color:inherit}
+#bb-seek::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,currentColor var(--played,0%),#6d624d42 0)}
+#bb-seek::-webkit-slider-thumb{appearance:none;width:10px;height:10px;margin-top:-4px;border-radius:50%;background:currentColor}
+#bb-seek::-moz-range-track{height:2px;background:#6d624d42}
+#bb-seek::-moz-range-progress{background:currentColor}
+#bb-seek::-moz-range-thumb{width:10px;height:10px;border:0;background:currentColor}
+#bb-time{white-space:nowrap}
+/* A generous, stationary hit area surrounds the rotating cutout. */
+#wind-wheel{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(422 * var(--u));
+  aspect-ratio:1;border-radius:50%;cursor:grab;touch-action:none}
 #wind-wheel:active{cursor:grabbing}
-#wind-wheel:focus-visible{outline:1px solid #71592980;outline-offset:-2.4vh}
+#chime-sound{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(800 * var(--u));
+  pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.4;
+  font:700 50px Arial,sans-serif;text-anchor:middle;transition:opacity .25s}
+#chime-sound text{stroke-width:2;stroke-linejoin:round}
+#chime-art[aria-pressed=true] ~ #chime-sound,
+body:has(#camera[aria-pressed=true]) #chime-sound{opacity:0}
+#wind-wheel:focus-visible{outline:1px dashed currentColor;outline-offset:2px}
 #roll-guide{position:absolute;width:min(100vh,136vw);height:min(100vh,136vw);pointer-events:none;fill:#ffdc70;fill-opacity:0;
   stroke:#86652e;stroke-width:2.4;stroke-opacity:.32}
 #roll-guide.mirrored{transform:scaleX(-1)}
+body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#roll-guide.tracking{visibility:hidden}
 #roll-guide circle{transition:stroke .15s,stroke-opacity .15s,fill-opacity .15s}
 #roll-guide .folded{stroke-opacity:.66;fill-opacity:.22}
 #roll-guide .next{stroke:#bd8214;stroke-opacity:.85;fill-opacity:.15}
 /* The door reveals the paper. Only the centre and then the finger guides fade in. */
 @keyframes room-reveal{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
-  .has-scenes :where(.phone-art img,#wind-wheel,#bb-page img,#call-guide,#roll-guide){opacity:0}
+  .has-scenes :where(.work-layout,#call-guide,#roll-guide){opacity:0}
   :is(#call-guide,#roll-guide){--reveal-delay:.52s;--reveal-time:.55s}
-  body[data-revealed=phone] :is(.phone-art img,#call-guide),
-  body[data-revealed=chime] :is(#wind-wheel,#roll-guide),
-  body[data-revealed=bb] #bb-page img{
+  body[data-revealed=phone] :is(#project,#call-guide),
+  body[data-revealed=chime] :is(#chime-project,#roll-guide),
+  body[data-revealed=bb] #bb-project{
     opacity:1;animation:room-reveal var(--reveal-time,.88s) ease-in-out var(--reveal-delay,.22s) backwards}
   /* A quick return should take the current view back through the door. */
-  .has-scenes.is-entry :is(.phone-art img,#wind-wheel,#bb-page img){animation-play-state:paused}
+  .has-scenes.is-entry :is(#project,#bb-project,#chime-project){animation-play-state:paused}
 }
 @keyframes curl-finger{
   0%,14%,70%,100%{transform:translate(0,0)}
@@ -142,18 +194,103 @@ body.is-chime{--ink:#715929;--paper:#faf8f4;background:#f9f7f3}
 </style>
 <body class="is-entry">
 <img id="room-paper" src="worksbg.webp" fetchpriority="low" alt="" hidden>
-<img id="chime-print" src="windchrime.webp" fetchpriority="low" alt="" hidden>
 <div id="room-stage">
 <main><div class="phone-art">
-  <img id="telephone" src="tele.webp" data-raised="tele-raised.webp"
-    data-frames="handset/lift-02.webp handset/lift-03.webp handset/lift-04.webp handset/lift-05.webp handset/lift-06.webp handset/lift-07.webp"
-    alt="暖色纸面上的复古按键电话" width="1200" height="1600" draggable="false">
+  <article id="project" class="work-layout" lang="en" aria-labelledby="project-title">
+    <h1 id="project-title">POR UNA CABEZA<br>(01)</h1>
+    <h2>GAME &amp; INTERACTION<br>DESIGN</h2>
+    <p class="dates">Team project<br><br>Time<br>2026.03-2026.06</p>
+    <p class="roles">ROLE<br>game design<br>art &amp; Visual design<br>code<br>hardware</p>
+    <p class="description"><span>Por Una Cabeza is a narrative-driven mystery puzzle game in which</span>
+      <span>players take on the role of a journalist working late at a newspaper</span>
+      <span>office. By answering mysterious phone calls, recording clues, relaying</span>
+      <span>information, and investigating the case, players gradually uncover the</span>
+      truth behind a bizarre death.</p>
+    <p class="hardware contribution"><span>A modified push-button telephone sits beside the screen. When a call</span>
+      <span>arrives in the newsroom, the red lamp on the casing flashes with the ring.</span>
+      <span>Lift the handset and an anonymous voice speaks from late-night Buenos</span>
+      <span>Aires. Dial the numbers from desk notes to unlock the voicemail archive</span>
+      and piece the case together.</p>
+    <button id="telephone" class="work-photo" type="button" aria-pressed="false" aria-label="展览现场照片，点击或比出电话手势展开" lang="zh-CN">
+      <span class="phone-media work-media">
+        <img class="exhibition" src="por-exhibition.jpg" width="1706" height="1279" draggable="false" alt="观众在展览现场拿起电话体验《一步之遥》">
+      </span>
+    </button>
+  </article>
 </div></main>
 <section id="bb-page" aria-label="BB">
-  <img src="bb-neo-still.webp" data-motion="bb-neo-idle-a-12.webp" width="768" height="768" alt="等待抚摸的 BB" fetchpriority="low" draggable="false">
+  <article id="bb-project" class="work-layout" lang="en" aria-labelledby="bb-title">
+    <h1 id="bb-title">BAOBOO<br>(02)</h1>
+    <h2>AR &amp; INTERACTION<br>DESIGN</h2>
+    <p class="dates">personal project<br><br>Time<br>2026.09-2026.12</p>
+    <p class="roles">MY ROLE<br>concept development<br>character design<br>3D modeling &amp; animation<br>interaction design<br>creative coding</p>
+    <p class="description"><span>Baoboo is an AR companion that shares real desserts with you. Guided</span>
+      <span>by its own evolving tastes, it chooses what to eat and takes on the</span>
+      <span>colors and textures of each bite. Over time, your everyday habits and its</span>
+      individual preferences shape a unique digital companion.</p>
+    <p class="contribution"><span>I designed and developed Baoboo’s 3D character, from its modular</span>
+      <span>appearance and growth stages to rigging and animation. I also built the</span>
+      <span>food-driven visual transformation system, developed automated</span>
+      animation workflows, and contributed to the interactive iOS prototype.</p>
+    <button id="bb-art" class="work-photo" type="button" aria-pressed="false" aria-label="点击或来回抚摸 BB 的头顶，播放 Baoboo 介绍视频" lang="zh-CN">
+      <span class="work-media">
+        <img src="baoboo-poster.webp" width="1920" height="1080" draggable="false" alt="Baoboo 动画角色">
+      </span>
+      <svg id="bb-guide" viewBox="420 236.25 1080 607.5" aria-hidden="true" focusable="false"
+           fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"
+           font-family="Bootzy TM, sans-serif" font-size="54" text-anchor="middle" text-rendering="geometricPrecision">
+        <g transform="translate(738.6 419.1)"><circle r="39.8"/><text y="12.8">s</text></g>
+        <g transform="translate(867.5 375.7)"><circle r="39.8"/><text y="13">w</text></g>
+        <g transform="translate(1009.7 356.2)"><circle r="39.8"/><text y="12.7">e</text></g>
+        <g transform="translate(1098.3 373.3)"><circle r="39.8"/><text y="12.7">e</text></g>
+        <g transform="translate(1181.8 420.8)"><circle r="39.8"/><text y="16.3">t</text></g>
+      </svg>
+    </button>
+    <div id="bb-controls" role="group" lang="zh-CN" aria-label="Baoboo 视频控制">
+      <button type="button" id="bb-play" aria-label="播放">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" fill="currentColor" d="M6 4 19 12 6 20Z"/><path class="pause" stroke-width="3.6" d="M8 5V19M16 5V19"/></svg>
+      </button>
+      <input id="bb-seek" type="range" aria-label="播放进度" min="0" max="96" step="0.1" value="0">
+      <span id="bb-time">0:00 / 1:36</span>
+      <button type="button" id="bb-sound" aria-label="原声" aria-pressed="false" title="开启原声">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="mute" d="M16 10 21 15M16 15 21 10"/><path class="sound" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg>
+      </button>
+      <button type="button" id="bb-fullscreen" aria-label="全屏播放" title="全屏播放">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14"/></svg>
+      </button>
+    </div>
+  </article>
 </section>
 <section id="wind-chime" aria-label="风铃">
-  <div id="wind-wheel" tabindex="0" role="slider" aria-label="风铃旋转角度，轻点或按空格切换声音" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" title="拖动旋转，轻点开启风铃声"></div>
+  <article id="chime-project" class="work-layout" lang="en" aria-labelledby="chime-title">
+    <h1 id="chime-title">SOMNARIA<br>(03)</h1>
+    <h2>INTERACTIVE<br><span>INSTALLATION</span></h2>
+    <p class="dates">Individual project<br><br>Time<br>2026.09-2026.12</p>
+    <p class="roles">MY ROLE<br>concept development<br>sound design<br>interaction design<br>creative coding<br>physical computing<br>installation fabrication</p>
+    <p class="description"><span>Somnaria is a kinetic sound installation that turns a night of sleep into a</span>
+      <span>two-minute acoustic performance. Inspired by dreamcatchers and wind</span>
+      <span>chimes, it translates personal sleep data into the movement of</span>
+      <span>suspended objects. Like fragments of memory colliding in a dream, these</span>
+      objects give sound to an experience that often escapes our awareness.</p>
+    <p class="contribution"><span>I designed and built Somnaria from its initial concept to a working</span>
+      <span>installation. I explored the acoustic properties of different materials,</span>
+      <span>developed the mapping between sleep stages and sound, and</span>
+      <span>engineered a three-tier kinetic structure. I also built the web interface and</span>
+      motor control system that bring each participant’s sleep data to life.</p>
+    <button id="chime-art" class="work-photo" type="button" aria-pressed="false" aria-label="点击或依次卷起五指转动风铃，展开照片" lang="zh-CN">
+      <span class="work-media">
+        <img src="por-exhibition.jpg" width="1706" height="1279" draggable="false" alt="展览现场">
+      </span>
+    </button>
+    <svg id="chime-sound" viewBox="-400 -340 800 680" aria-hidden="true">
+      <g transform="translate(-323 151)"><circle r="40"/><text y="13">s</text></g>
+      <g transform="translate(-224 -193)"><circle r="40"/><text y="13">o</text></g>
+      <g transform="translate(-73 -278)"><circle r="40"/><text y="13">u</text></g>
+      <g transform="translate(98 -266)"><circle r="40"/><text y="13">n</text></g>
+      <g transform="translate(222 -166)"><circle r="40"/><text y="18">d</text></g>
+    </svg>
+    <div id="wind-wheel" tabindex="0" role="slider" lang="zh-CN" aria-label="风铃旋转角度，转动四分之一圈展开照片，空格切换声音" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" title="拖动旋转，轻点展开照片，空格开启风铃声"></div>
+  </article>
   <svg id="roll-guide" viewBox="0 0 1000 1000" role="img" aria-label="张开手掌，跟随五个圆圈，从小指、无名指、中指、食指到拇指依次向掌心卷起，再张开。">
     <circle data-tip="4" cx="219" cy="504" r="33" data-to="412 568"/>
     <circle data-tip="8" cx="329" cy="290" r="33" data-to="433 464"/>
@@ -162,28 +299,15 @@ body.is-chime{--ink:#715929;--paper:#faf8f4;background:#f9f7f3}
     <circle data-tip="20" cx="737" cy="366" r="33" data-to="642 516"/>
   </svg>
 </section>
-<!-- Keep the original pinky anchor. Other offsets are the mirrored fingertips
-     in the 1370 px high camera reference, scaled uniformly to this viewBox. -->
-<svg id="call-guide" viewBox="1750 0 4500 4500" role="img" aria-label="用任意一只手伸出拇指和小指，收起中间三指，在电话附近稍停即可解锁。">
-  <circle data-tip="4" cx="5259" cy="1153" r="162"/>
-  <circle data-tip="8" cx="4662" cy="2397" r="162"/>
-  <circle data-tip="12" cx="4612" cy="2782" r="162"/>
-  <circle data-tip="16" cx="4515" cy="3117" r="162"/>
-  <circle data-tip="20" cx="3247.5" cy="3297" r="162"/>
+<!-- Only the idle guide shows the letter outlines. The circles track alignment without drawing. -->
+<svg id="call-guide" viewBox="420 0 1080 1080" role="img" aria-label="用任意一只手伸出拇指和小指，收起中间三指，在电话附近稍停即可解锁。">
+  <image href="phone-guide.svg" x="420" y="0" width="1080" height="1080"/>
+  <circle data-tip="4" cx="1125" cy="333" r="39"/>
+  <circle data-tip="8" cx="1146.5" cy="588" r="39"/>
+  <circle data-tip="12" cx="1112.5" cy="656" r="39"/>
+  <circle data-tip="16" cx="1057" cy="695" r="39"/>
+  <circle data-tip="20" cx="790.5" cy="709.5" r="39"/>
 </svg>
-<article id="project" lang="en" aria-labelledby="project-title" aria-hidden="true">
-  <h1 id="project-title">Por Una Cabeza</h1>
-  <div class="dates">2026.03-<br>06</div>
-  <img class="exhibition" src="por-exhibition.jpg" alt="A visitor playing Por Una Cabeza with a telephone handset at an exhibition">
-  <h2>Game Design<br>&amp;<br>Interaction Design</h2>
-  <img class="cover" src="por-cover.webp" alt="Por Una Cabeza — 一步之遥">
-  <p class="description">Por Una Cabeza is a narrative-driven mystery puzzle game in<br>
-    which players take on the role of a journalist working late at a<br>
-    newspaper office. By answering mysterious phone calls,<br>
-    recording clues, relaying information, and investigating the case,<br>
-    players gradually uncover the truth behind a bizarre death.</p>
-  <div class="roles">Game Design<br>Art &amp; Visual Design<br>Programming</div>
-</article>
 <!-- The phone and wind chime share a palm, with a different pose and timing per work. -->
 <svg id="unlock-hand" class="work-cue" viewBox="0 0 100 100" role="img">
   <g class="demonstration">
@@ -248,8 +372,54 @@ body.is-chime{--ink:#715929;--paper:#faf8f4;background:#f9f7f3}
     <svg id="preview-tips" viewBox="0 0 307.333 157.766" aria-hidden="true"></svg>
   </button>
 </div>
-<div id="home-labels"><span>Home</span><span>Works</span><span>About</span><span>Contact</span></div>
-<svg id="home-gesture" viewBox="-.2 0 54.4 71.11" role="img" aria-label="右手握拳再张开，放大进入门窗">
+<nav id="home-labels" aria-label="Navigation"><span><button type="button" data-page="home">Home</button></span><span><button type="button" data-page="works">Works</button></span><span><button type="button" data-page="about">About</button></span><span><button type="button" data-page="contact">Contact</button></span></nav>
+<button class="side-guide" type="button" data-direction="right" aria-label="上一件作品">
+  <svg viewBox="0 0 112 78" aria-hidden="true">
+    <path d="M48 38H6m12-11L6 38l12 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(49 5) scale(.9)"><path class="cue-palm"/></g>
+  </svg>
+</button>
+<button class="side-guide" type="button" data-direction="left" aria-label="下一件作品">
+  <svg viewBox="0 0 112 78" aria-hidden="true">
+    <path d="M48 38H6m12-11L6 38l12 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(49 5) scale(.9)"><path class="cue-palm"/></g>
+  </svg>
+</button>
+<section id="about-page" aria-label="About"><div>puddingmin</div></section>
+<section id="contact-page" aria-label="Contact">
+  <button id="letter" type="button" aria-label="重播打开信封的动画">
+    <div class="mail-body">
+      <div class="vellum back"></div>
+      <svg class="flap" viewBox="0 0 660 315" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="fold" x2="0" y2="1">
+            <stop stop-color="#f4f1f2" stop-opacity=".85"/><stop offset="1" stop-color="#e2dfe1" stop-opacity=".69"/>
+          </linearGradient>
+          <filter id="fibre"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+          <pattern id="fibres" width="150" height="150" patternUnits="userSpaceOnUse"><rect width="150" height="150" filter="url(#fibre)" opacity=".09"/></pattern>
+          <path id="lid" d="M1 314Q2 285 28 261L298 18Q330 -10 362 18L632 261Q658 285 659 314Z"/>
+        </defs>
+        <use href="#lid" fill="url(#fold)" stroke="#fff" stroke-opacity=".76" stroke-width="2"/>
+        <use href="#lid" fill="url(#fibres)"/>
+      </svg>
+      <div class="stationery"></div>
+      <svg class="pocket" viewBox="0 0 660 464" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="paper-side" x2=".9" y2=".6"><stop stop-color="#fcfbfd" stop-opacity=".74"/><stop offset="1" stop-color="#d7d3d6" stop-opacity=".64"/></linearGradient>
+          <path id="wing" d="M1 1Q36 3 62 28L250 205Q268 231 240 260L49 445Q33 461 1 463Z"/>
+          <path id="basefold" d="M1 463Q4 423 30 396L204 222Q221 204 248 204H412Q439 204 456 222L630 396Q656 423 659 463Z"/>
+        </defs>
+        <g fill="url(#paper-side)" stroke="#fff" stroke-opacity=".88" stroke-width="1.8">
+          <use href="#wing"/><use href="#wing" transform="translate(660 0) scale(-1 1)"/>
+          <use href="#basefold" fill="url(#fold)"/>
+        </g>
+        <use href="#basefold" fill="url(#fibres)"/>
+        <path d="M1 1H659" stroke="white" stroke-opacity=".8" stroke-width="3"/>
+      </svg>
+    </div>
+  </button>
+</section>
+<svg id="home-gesture" viewBox="-.2 0 54.4 71.11" role="img" aria-label="任一只手握拳再张开，放大进入门窗">
   <path class="palm"/>
   <path class="folds" d="M6 29 Q8 26 13 27 L28 29 C35 30 34 37 28 38 L17 38 Q14 44 11 45
     M16 22 L16.5 27 M28 21 L28 29 M40 22 L40 32 Q40 38 33 36 M40 32 Q42 37 49 34"/>
@@ -274,10 +444,12 @@ body{
   --preview-motion:.34s cubic-bezier(.22,.74,.24,1)
 }
 body:has(#camera-toggle[aria-expanded=false]){--preview-height:var(--preview-bar)}
-#camera-frame{position:fixed;left:var(--home-side);bottom:var(--preview-bottom);
+#camera-frame{position:fixed;left:var(--home-side);bottom:var(--camera-bottom,var(--preview-bottom));
   width:var(--preview-width);height:var(--preview-height);z-index:5;display:none;
   overflow:hidden;box-shadow:inset 0 0 0 var(--preview-rim) #fff7d6;transition:height var(--preview-motion)}
 body:not(.unlocked):has(#camera[aria-pressed=true]) #camera-frame:has(video.preview){display:block}
+/* Clear the descriptions on all three works. */
+body[data-revealed]:not(.is-entry){--camera-bottom:20dvh}
 #camera-frame button{box-sizing:border-box;border:0;border-radius:0;padding:0;touch-action:manipulation}
 #camera-frame button:focus-visible{outline:2px solid #746842;outline-offset:-2px}
 #camera-frame #camera-toggle{position:relative;z-index:1;width:100%;height:var(--preview-bar);
@@ -298,7 +470,7 @@ body:not(.unlocked):has(#camera[aria-pressed=true]) #camera-frame:has(video.prev
 #home-labels,#home-gesture{display:none;position:fixed;z-index:3;pointer-events:none}
 #home-labels{inset:var(--home-edge) var(--home-side) auto;justify-content:space-between;
  color:white;mix-blend-mode:exclusion;font:var(--home-type)/1 'Bootzy TM',sans-serif}
-#home-labels span{box-sizing:border-box;height:1em;padding-top:.1em}
+#home-labels span{box-sizing:border-box;height:1em;padding-top:.1em;opacity:0}
 .is-entry #home-labels{display:flex}
 /* Centre the hand along the bottom, leaving room for the preview on narrow screens. */
 #home-gesture{bottom:var(--preview-bottom);left:50%;transform:translateX(-50%);
@@ -324,20 +496,20 @@ body:has(#camera[aria-pressed=true]) #camera-frame:has(video.preview) ~ #home-ge
 .work-cue{--cue-size:clamp(38px,min(8.8dvh,16vw),144px);--cue-width:var(--cue-size);
   display:none;position:absolute;left:50%;bottom:var(--preview-bottom);transform:translateX(-50%);
   width:var(--cue-width);height:var(--cue-size);color:#936a5b;opacity:.8}
-/* On narrow phones, centre the cue above the preview, even when it folds. */
+/* On the telephone board, centre the cue above the narrow preview. */
 @media(max-width:570px){
-  body:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
-    bottom:calc(var(--preview-bottom) + var(--preview-height) + 8px);
+  body[data-revealed=phone]:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
+    bottom:calc(var(--camera-bottom,var(--preview-bottom)) + var(--preview-height) + 8px);
     --cue-size:clamp(32px,min(8.8dvh,16vw),max(32px,calc(33dvh - var(--preview-bottom) - var(--preview-height) - 8px)));
     transition:bottom var(--preview-motion)}
 }
 @media(max-width:570px) and (max-height:550px){
-  body:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
+  body[data-revealed=phone]:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
     bottom:var(--preview-bottom);left:max(50%,calc(var(--home-side) + var(--preview-width) + 8px + var(--cue-width) / 2))}
 }
-body[data-revealed=phone]:not(.is-entry,.unlocked) #unlock-hand,
-body[data-revealed=chime]:not(.is-entry) #unlock-hand,
-body[data-revealed=bb]:not(.is-entry) #bb-page:not([data-awake]) ~ #pet-bb{display:block}
+body[data-revealed=phone]:not(.is-entry,.unlocked):has(#camera[aria-pressed=true]) #unlock-hand,
+body[data-revealed=chime]:not(.is-entry,.unlocked) #unlock-hand,
+body[data-revealed=bb]:not(.is-entry,.unlocked) #pet-bb{display:block}
 #unlock-hand{pointer-events:none;overflow:visible;fill:#fff7d6;stroke:currentColor;
   stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 .is-chime #unlock-hand{color:#977634}
@@ -387,8 +559,6 @@ body[data-revealed=chime]:has(#roll-guide:not(.mirrored)) .demonstration{transfo
 }
 @keyframes roll-digit{0%,14%,70%,100%{d:var(--open)}29%,49%{d:var(--fold)}}
 @keyframes roll-crease{0%,22%,62%,100%{opacity:0}29%,49%{opacity:1}}
-body[data-revealed=bb]:not(.is-entry) #bb-page:not([data-awake]) img{pointer-events:auto;cursor:grab;touch-action:none}
-body[data-revealed=bb]:not(.is-entry) #bb-page:not([data-awake]) img:active{cursor:grabbing}
 #pet-bb{--cue-width:calc(2.1 * var(--cue-size));color:#a17142;transition:opacity .2s}
 #pet-bb svg{display:block;width:100%;overflow:visible;pointer-events:none}
 #pet-bb:is(:hover,:focus-visible){opacity:1}
@@ -414,7 +584,7 @@ body[data-revealed=bb]:not(.is-entry) #bb-page:not([data-awake]) img:active{curs
   .caressing{animation:caress-bb 2.1s ease-in-out infinite}
   body[data-swipe=left]{--slide-from:20vw}
   body[data-swipe=right]{--slide-from:-20vw}
-  body[data-swipe][data-revealed] :is(.phone-art img,#wind-wheel,#bb-page img){
+  body[data-swipe][data-revealed] .work-layout{
     animation:slide-subject .55s cubic-bezier(.22,.7,.25,1) backwards}
 }
 #camera{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;
@@ -437,8 +607,111 @@ body:not(.is-entry)[data-revealed=bb] #bb-content{display:flow-root}
 .is-entry #camera:hover{filter:brightness(1.25)}
 .is-entry #camera:focus-visible{box-shadow:inset 0 0 0 3px white}
 @media(pointer:coarse){body{--preview-bar:max(34px,calc(var(--preview-unit) * 35.234))}}
+/* On upright screens give the side notes their own row above the artwork.
+   The bottom margin remains free for the preview and the centred gesture. */
+@media(max-aspect-ratio:1/1){
+  :is(#bb-project,#chime-project){
+    --u:min(.086vw,.0426dvh);font-size:min(3.25vw,1.53dvh);line-height:1.06}
+  :is(#bb-project,#chime-project) :is(h1,h2){top:5.5%;font-size:min(5.55vw,3.6dvh);line-height:.84}
+  :is(#bb-project,#chime-project) :is(h1,.dates,.description){left:4.5%}
+  :is(#bb-project,#chime-project) :is(h2,.roles,.contribution){right:4.5%}
+  :is(#bb-project,#chime-project) :is(.dates,.roles){top:24%;font-size:min(3.7vw,1.72dvh)}
+  :is(#bb-project,#chime-project) :is(.description,.contribution){
+    top:65%;bottom:auto;width:43.5%;min-height:0;word-spacing:normal;text-align:left}
+  :is(#bb-project,#chime-project) p span{display:inline;white-space:normal}
+  body:is(.is-bb,.is-chime):not(.is-entry){
+    --camera-bottom:max(2dvh,env(safe-area-inset-bottom,0px));--preview-width:min(30vw,20dvh)}
+  body:is(.is-bb,.is-chime):not(.is-entry) #camera-frame #camera-toggle{font-size:clamp(12px,3.7vw,20px)}
+  body:is(.is-bb,.is-chime) .work-cue{
+    --cue-size:min(13vw,8dvh);bottom:max(3.5dvh,env(safe-area-inset-bottom,0px));left:50%}
+}
 @media(prefers-reduced-motion:reduce){body{--preview-motion:0s}}
 </style>
-<script type="module" src="app.js?v=910b1a72a4cc"></script>
+<style>
+/* The same four labels sit on the frame and the paper. */
+.has-scenes #home-labels{display:flex;z-index:12}
+#home-labels button{pointer-events:auto;min-height:32px;transform:translateY(calc((1em - 32px)/2))}
+#home-labels button[aria-current]{font-style:italic}
+body:is([data-panel],:not(.is-entry)) #home-labels{mix-blend-mode:normal;color:#191810}
+body:is([data-panel],:not(.is-entry)) #home-labels span{opacity:1!important}
+body:has(#entry[data-opening]) #home-labels button{pointer-events:none}
+body .work-layout p{display:none}
+body #room-stage .work-layout :is(h1,h2){top:auto;bottom:6.25%;font-size:calc(58 * var(--u));line-height:.8}
+body #room-stage .work-layout h1{left:var(--home-side)}
+body #room-stage .work-layout h2{right:var(--home-side)}
+/* Size just the photograph, leaving the original Illustrator line at full scale. */
+#telephone .work-media>*{left:6%;top:-1%;width:99%;height:99%}
+
+#bb-controls{top:auto;bottom:calc(50% - 284 * var(--u));z-index:2;width:calc(1026 * var(--u));
+  padding:0 .4em;box-sizing:border-box;color:#fff;background:linear-gradient(transparent,#231b14b8);text-shadow:0 1px 3px #342a20}
+#bb-controls button:hover{color:#fff4bd}
+#bb-seek::-webkit-slider-runnable-track{background:linear-gradient(to right,currentColor var(--played,0%),#ffffff65 0)}
+/* Filled silhouettes, with a warm value that reads against the paper. */
+body #unlock-hand,body .cue-palm{fill:#a99975;stroke:none}
+body #unlock-hand .crease{fill:none;stroke:#faf6e4;stroke-width:1.7}
+body[data-revealed=phone]:not(.is-entry,.unlocked) #unlock-hand{display:block}
+body[data-revealed]:not(.is-entry) #room-stage .work-cue{left:50%;bottom:var(--preview-bottom)}
+.side-guide{display:none;position:fixed;top:50%;translate:0 -50%;z-index:4;
+  width:clamp(46px,min(7vw,10dvh),120px);color:#a99975;min-height:44px}
+.side-guide svg{display:block;width:100%;overflow:visible}
+.side-guide[data-direction=right]{left:var(--home-side)}
+.side-guide[data-direction=left]{right:var(--home-side);scale:-1 1}
+.has-scenes[data-revealed]:not(.is-entry,[data-panel]) .side-guide{display:block}
+.side-guide:hover{color:#736448}
+.side-guide .cue-palm{fill:currentColor}
+@keyframes sweep-hand{0%,18%,100%{translate:6px 0}58%,72%{translate:-19px 0}}
+@media(prefers-reduced-motion:no-preference){.side-guide g{animation:sweep-hand 2.65s ease-in-out infinite}}
+body[data-revealed]:not(.is-entry) #camera-frame{bottom:19dvh;--preview-width:min(16vw,24dvh)}
+@media(max-aspect-ratio:1/1){
+  body #room-stage .work-layout :is(h1,h2){font-size:4.55vw;bottom:5.5%;line-height:.9}
+  body #room-stage .work-layout{--u:.065vw}
+  body #room-stage #call-guide{width:70.2vw;height:70.2vw}
+  body[data-revealed]:not(.is-entry) #camera-frame{--preview-width:min(27vw,17dvh);bottom:16dvh}
+  .side-guide{width:10vw;min-width:36px}
+  .side-guide[data-direction=right]{left:1vw}
+  .side-guide[data-direction=left]{right:1vw}
+  body[data-revealed]:not(.is-entry) #room-stage .work-cue{bottom:16dvh}
+  #bb-controls{height:26px;gap:2px}
+  #bb-time{display:none}
+}
+#contact-page,#about-page{display:none;position:fixed;inset:0;place-items:center;z-index:10;
+  background:#f6f1dc var(--room-paper) center/cover no-repeat}
+body[data-panel=contact] #contact-page,body[data-panel=about] #about-page{display:grid}
+body[data-panel] :is(#camera-frame,#home-gesture,#camera,body>canvas){visibility:hidden}
+#about-page{font:clamp(42px,9vw,160px)/1 'Bootzy TM',sans-serif;color:#6d624d}
+#letter{width:min(55vw,75dvh);aspect-ratio:660/464;position:relative;perspective:1500px}
+@media(max-aspect-ratio:1/1){#letter{width:80vw}}
+.mail-body,.back,.pocket,.flap,.stationery{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mail-body{transform:rotate(-2deg)}
+.back{background:linear-gradient(145deg,#e4e1e0a6,#f6f4f4dd);box-shadow:0 1.4em 3em #71553523,0 2px 5px #674e3726}
+.stationery{inset:3%;width:94%;height:94%;background:white;box-shadow:0 6px 20px #72583622}
+.pocket,.flap{filter:drop-shadow(0 2px 3px #6d5b4920)}
+.flap{top:auto;bottom:100%;height:68%;transform-origin:50% 100%;transform:perspective(1200px) rotateX(-180deg);z-index:2}
+.opening .mail-body{animation:mail-out 4.25s both}
+.opening .stationery{animation:letter-out 4.25s both}
+.opening .flap{animation:unseal 4.25s both}
+@keyframes unseal{
+  0%,13%{transform:perspective(1200px) rotateX(-180deg)}
+  22%{transform:perspective(1200px) rotateX(-90deg);z-index:2}
+  22.1%{z-index:0}
+  31%,100%{transform:perspective(1200px) rotateX(0);z-index:0}
+}
+@keyframes mail-out{
+  0%,6%{transform:rotate(-2deg)}
+  16%{transform:translateY(2%) rotate(4deg)}
+  24%{transform:translateY(22%) rotate(4deg)}
+  40%{transform:translateY(97%) rotate(3deg)}
+  60%,100%{transform:translateY(calc(55dvh + 125%)) rotate(0)}
+}
+@keyframes letter-out{
+  0%,20%{transform:none}
+  24%{transform:translateY(-9%)}
+  40%{transform:translate(-5%,-103.2%) scale(1.04)}
+  60%{transform:translateY(calc(-55dvh - 132.98%)) scale(1.07) rotate(1deg)}
+  100%{transform:translateY(calc(-55dvh - 132.98%)) scale(1.12) rotate(-1deg)}
+}
+@media(prefers-reduced-motion:reduce){#letter.opening *{animation-duration:1ms}}
+</style>
+<script type="module" src="app.js?v=7a2a5edfc225"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

@@ -1,4 +1,4 @@
-import {createFingerRoll} from './finger-roll.js?v=1a887da04f0c'
+import {createFingerRoll} from './finger-roll.js?v=0ff4ac97670e'
 
 function createRollGuide(guide){
   const rings=guide.querySelectorAll('circle')
@@ -26,9 +26,10 @@ function createRollGuide(guide){
   }
 }
 
-export function createWindChime(wheel,guide){
+export function createWindChime(wheel,guide,button,unlock){
   const roll=createFingerRoll()
   const guideHand=createRollGuide(guide)
+  const shape=button.querySelector('#chime-shape')
   let lastHand=-Infinity
   let angle=0,target=0,frame=0,last=0,drag=null
   let audio=null,muted=true
@@ -55,7 +56,7 @@ export function createWindChime(wheel,guide){
       await audio.resume()
     }
     muted=!muted
-    wheel.title=muted?'拖动旋转，轻点开启风铃声':'拖动旋转，轻点关闭风铃声'
+    wheel.title='拖动旋转，轻点展开或收起照片，空格'+(muted?'开启':'关闭')+'风铃声'
     if(!muted)chime(Math.round(angle/45))
   }
 
@@ -63,7 +64,8 @@ export function createWindChime(wheel,guide){
     const step=Math.round(next/45)
     if(step!==Math.round(angle/45))chime(step)
     angle=next
-    wheel.style.transform='rotate('+angle+'deg)'
+    // Both <use> elements reference this path. The photo stays upright.
+    shape.setAttribute('transform','rotate('+angle+' 960 540)')
     wheel.setAttribute('aria-valuenow',String((Math.round(angle)%360+360)%360))
   }
   function animate(now){
@@ -93,7 +95,7 @@ export function createWindChime(wheel,guide){
   wheel.onpointerdown=e=>{
     if(e.button!==0||drag)return
     wheel.setPointerCapture(e.pointerId)
-    drag={id:e.pointerId,rad:pointerAngle(e),x:e.clientX,y:e.clientY,moved:false}
+    drag={id:e.pointerId,rad:pointerAngle(e),x:e.clientX,y:e.clientY,start:target,moved:false}
     roll.reset()
     guideHand(null)
   }
@@ -104,17 +106,23 @@ export function createWindChime(wheel,guide){
     if(rad!==null && drag.rad!==null){
       const diff=rad-drag.rad
       turn(Math.atan2(Math.sin(diff),Math.cos(diff))*180/Math.PI)
+      if(drag.moved&&Math.abs(target-drag.start)>=81)unlock()
     }
     drag.rad=rad
   }
   wheel.onpointerup=e=>{
-    if(drag?.id===e.pointerId&&!drag.moved)toggleSound()
+    if(drag?.id!==e.pointerId||drag.moved)return
+    button.click()
+    if(muted===(button.getAttribute('aria-pressed')==='true'))toggleSound()
   }
   wheel.onlostpointercapture=()=>{drag=null}
   wheel.onkeydown=e=>{
     if(e.key==='Enter'||e.key===' '){
       e.preventDefault()
-      if(!e.repeat)toggleSound()
+      if(!e.repeat){
+        if(e.key==='Enter')button.click()
+        else toggleSound()
+      }
     }
     if(['ArrowRight','ArrowUp','ArrowLeft','ArrowDown'].includes(e.key)){
       e.preventDefault()
@@ -122,21 +130,30 @@ export function createWindChime(wheel,guide){
     }
   }
   return {
+    get rolling(){return roll.rolling},
     update(result,now){
       if(drag)return
-      turn(roll.update(result,now))
+      const delta=roll.update(result,now)
+      turn(delta)
+      if(delta&&roll.complete)unlock()
       // Keep the highlights stable through brief tracking gaps.
       const hand=roll.hand
       if(hand)lastHand=now
       if(hand || now-lastHand>280)guideHand(hand)
     },
-    reset(){
+    reset(leaving=false){
       roll.reset()
       guideHand(null)
       lastHand=-Infinity
       drag=null
       cancelAnimationFrame(frame)
       frame=0
+      if(leaving){
+        muted=true
+        angle=0
+        paint(0)
+        wheel.title='拖动旋转，轻点展开照片，空格开启风铃声'
+      }
       target=angle
     }
   }

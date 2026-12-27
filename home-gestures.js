@@ -6,13 +6,12 @@ const excursion=(change,range)=>clamp((change-deadZone)/(range-deadZone))
 // An opening contributes only the part of its range we have not yet travelled.
 // Holding still, folding back or jittering near the peak never adds distance.
 // Returning to the starting pose lets the next small motion build on this one.
-function stroke(h,arm,side,now){
-  const inward=side===1
+function stroke(h,arm,home,now){
   const pinching=h.indexGap<.32
   const closed=h.kind==='fist'||h.kind==='pinch'
-  const start=inward?pinching||closed:h.kind==='open'
+  const start=home?pinching||closed:h.kind==='fist'
   function begin(){
-    const pinch=inward&&pinching
+    const pinch=home&&pinching
     return {time:now,pinch,base:pinch?h.indexGap:h.amount,peak:0,
       fist:pinch&&h.kind==='fist',confirmed:false}
   }
@@ -21,7 +20,7 @@ function stroke(h,arm,side,now){
   // For a whole-hand opening use the curl and spread of all four fingers.
   const value=arm.pinch?h.indexGap:h.amount
   if(!Number.isFinite(value))return {delta:0}
-  const change=(value-arm.base)*(inward?1:-1)
+  const change=value-arm.base
   if(change<0)arm.base=value
   // A thumb/index pinch with the other fingers folded can look like a fist.
   // In that case accept either opening without adding the two measurements.
@@ -36,7 +35,7 @@ function stroke(h,arm,side,now){
   if(amount<1&&amount-arm.peak<.018)return {arm,delta:0}
   const gain=Math.max(0,amount-arm.peak)
   arm.peak+=gain
-  return {arm,delta:inward?gain:-gain}
+  return {arm,delta:home?gain:-gain}
 }
 
 export function homeGestures(){
@@ -44,7 +43,7 @@ export function homeGestures(){
   // A few missed video frames must not count the same opening twice.
   // Keep the peak per hand longer than the position used to detect a wave.
   const arms=[null,null]
-  function control(hands,unit,now,entry,returnHold=hold){
+  function control(hands,unit,now,entry){
     const recent=tracks.filter(t=>now-t.at<220)
     const next=[]
     let delta=0,returning=false
@@ -77,20 +76,6 @@ export function homeGestures(){
       fresh.anchorY??=h.y
       fresh.since??=now
       if(entry.active&&entry.covered)continue
-      if(!entry.active){
-        // Keep the deliberate left-hand close for leaving a room. A slight
-        // curl while using the wind chime must not trigger a return.
-        if(i!==0)continue
-        if(h.kind==='open')fresh.openedAt=old?.openedAt??now
-        else if(old?.openedAt!=null&&now-old.openedAt>=hold){
-          fresh.openedAt=old.openedAt
-          if(h.kind==='fist'){
-            fresh.closedAt=old.closedAt??now
-            returning=now-fresh.closedAt>=returnHold
-          }
-        }
-        continue
-      }
       const last=arms[i]
       const arm=last&&now-last.at<500?last.arm:null
       // A moving sweep can flicker between fist and open on consecutive
@@ -99,18 +84,19 @@ export function homeGestures(){
         arms[i]=null
         continue
       }
-      const result=stroke(h,arm,i,now)
+      const result=stroke(h,arm,entry.active,now)
       arms[i]=fresh
       fresh.arm=result.arm
-      delta+=result.delta
+      if(Math.abs(result.delta)>Math.abs(delta))delta=result.delta
+      if(!entry.active&&result.arm?.peak>=.52)returning=true
     }
     tracks=next.concat(recent.slice(0,2-next.length))
     if(entry.active&&entry.covered){
       arms.fill(null)
       return {delta:0,status:now<sweepUntil?'扫雪中':'挥手扫开拱门上的雪'}
     }
-    const status=delta>0?'放大':delta<0?'缩小':next.some(t=>t.side===1&&t.arm)?
-      '慢慢张开手指，控制放大幅度':'对准门，右手捏合或握拳后张开'
+    const status=delta>0?'放大':delta<0?'缩小':next.some(t=>t.arm)?
+      '慢慢张开手指，控制放大幅度':'对准门，任一只手捏合或握拳后张开'
     return {delta,returning,status}
   }
   return control

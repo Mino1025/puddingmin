@@ -1,4 +1,4 @@
-import {measureRoll} from './finger-roll.js?v=1a887da04f0c'
+import {measureRoll} from './finger-roll.js?v=0ff4ac97670e'
 
 // Mirror once, just like the live fingertip overlay. Screen centre is the
 // origin and one unit is the shorter viewport dimension (BB is .518 units).

@@ -1,27 +1,37 @@
-import {homeGestures} from './home-gestures.js?v=afb88e734cbd'
+import {homeGestures} from './home-gestures.js?v=fe03ddb12941'
 import {pose,gestureControl,isPhonePose,isCompactFist} from './gesture.js?v=dc55d258373b'
-import {createCallGuide,phoneOffset} from './call-guide.js?v=0f0f3b4d6a38'
-import {createReceiver} from './receiver.js?v=b1f02008fa6c'
-import {createEntry} from './entry.js?v=74e4203b6f79'
-import {createRoomControls} from './room-controls.js?v=5e5bfeddfafd'
-import {createWindChime} from './wind-chime.js?v=cbf83a5315e3'
+import {createCallGuide,phoneOffset} from './call-guide.js?v=7c3e911c3d89'
+import {createReceiver} from './receiver.js?v=c7bb5d4bfacf'
+import {mountAperture,createBaoboo} from './work-art.js?v=d76389d5ec52'
+import {createFilm} from './bb-film.js?v=af489286c757'
+import {createEntry} from './entry.js?v=8cc5c18443f4'
+import {createRoomControls} from './room-controls.js?v=2fa61d535ebb'
+import {createWindChime} from './wind-chime.js?v=53b0469c7c21'
 const params=new URLSearchParams(location.search)
 const capture=false
 const page=document.querySelector('main')
 page.hidden=capture
 document.body.classList.toggle('capture',capture)
 const gestures=true
-const chime=createWindChime(document.querySelector('#wind-wheel'),document.querySelector('#roll-guide'))
 let chimeActive=gestures && params.get('scene')==='chime'
 let bbActive=gestures && params.get('scene')==='bb'
 const startHome=gestures && !chimeActive && !bbActive && params.get('scene')!=='phone'
 const inPhone=()=>gestures&&!entry.active&&!chimeActive&&!bbActive
 document.body.classList.toggle('has-scenes',gestures)
-const paper=document.querySelector('#room-paper'),chimePrint=document.querySelector('#chime-print')
-const telephone=document.querySelector('#telephone')
-const receiver=createReceiver(telephone)
+const paper=document.querySelector('#room-paper')
+const subjects={phone:document.querySelector('#telephone'),bb:document.querySelector('#bb-art'),chime:document.querySelector('#chime-art')}
+const currentRoom=()=>chimeActive?'chime':bbActive?'bb':'phone'
+const labels={}
+for(const [name,button] of Object.entries(subjects)){
+  labels[name]=button.getAttribute('aria-label')
+  mountAperture(button,name)
+}
+const receiver=createReceiver(subjects.phone)
+const baoboo=createBaoboo(subjects.bb.querySelector('#bb-shape'))
+const bbFilm=createFilm(subjects.bb,()=>new URL('./baoboo.mp4',import.meta.url).href)
+const chime=createWindChime(document.querySelector('#wind-wheel'),document.querySelector('#roll-guide'),
+  subjects.chime,()=>setProject(true))
 document.body.style.setProperty('--room-paper','url("'+paper.src+'")')
-document.querySelector('#wind-chime').style.setProperty('--chime-print','url("'+chimePrint.src+'")')
 let visit=0
 async function displayScene(home){
   document.body.classList.toggle('is-chime',chimeActive)
@@ -31,10 +41,9 @@ async function displayScene(home){
   const current=++visit
   delete document.body.dataset.revealed
   if(home||!gestures)return
-  const room=chimeActive?'chime':bbActive?'bb':'phone'
-  if(room==='phone')receiver.prepare()
-  const artwork=chimeActive?chimePrint:bbActive?document.querySelector('#bb-page img'):telephone
-  await Promise.allSettled([paper.decode(),artwork.decode()])
+  const room=currentRoom()
+  const artwork=subjects[room].querySelector('.work-media > *')
+  await Promise.allSettled([paper.decode(),artwork.decode?.(),document.fonts.load('22px "Bootzy TM"')])
   if(current!==visit)return
   if(!bbActive){
     const target=document.querySelector(chimeActive?'#roll-guide':'#call-guide')
@@ -50,7 +59,7 @@ let zoom=createControl()
 const previewTips=document.querySelector('#preview-tips')
 const cameraToggle=document.querySelector('#camera-toggle')
 const cameraView=document.querySelector('#camera-view')
-const video=document.querySelector('video'), canvas=document.querySelector('body > canvas')
+const video=document.querySelector('#camera-view video'), canvas=document.querySelector('body > canvas')
 video.classList.toggle('preview',new URLSearchParams(location.search).get('test')!=='0')
 const ctx=canvas.getContext('2d'), button=document.querySelector('#camera'), msg=document.querySelector('footer p')
 const cameraLabel=button.querySelector('span')
@@ -68,31 +77,42 @@ loadStartButton().catch(console.warn)
 const idleHint=Array.from(msg.childNodes)
 const homeHint=[document.createTextNode('对准一扇门放大 · 红门电话 · 黄门风铃 · 橙门 BB')]
 const phoneHint=[document.createTextNode('伸出拇指和小指，收起中间三指，在电话附近稍停')]
-const chimeHint=[document.createTextNode('跟随圆圈，从小指到拇指依次卷起，再张开 · 也可拖动圆环旋转')]
-const bbHint=[document.createTextNode('任意一只手放平，在 BB 头顶来回抚摸')]
-const project=document.querySelector('#project')
-const projectHint=[document.createTextNode('已解锁 · 按 Esc 返回电话')]
+const chimeHint=[document.createTextNode('从小指到拇指依次卷起，再张开 · 也可拖动圆环旋转')]
+const bbHint=[document.createTextNode('任意一只手放平，在 BB 头顶来回抚摸，播放视频')]
+const filmHint=[document.createTextNode('已展开 · 按 Esc 收起视频')]
+const projectHint=[document.createTextNode('已解锁 · 按 Esc 收起照片')]
 let unlocked=false
-const currentHint=()=>entry.active?homeHint:chimeActive?chimeHint:bbActive?bbHint:unlocked?projectHint:gestures?phoneHint:idleHint
-function setProject(open){
-  // The receiver can be picked up again while the project remains visible.
-  receiver.set(open,!open)
+const currentHint=()=>entry.active?homeHint:unlocked?(bbActive?filmHint:projectHint):chimeActive?chimeHint:bbActive?bbHint:gestures?phoneHint:idleHint
+function setProject(open,calling=false){
+  // The picture stays open when the hand comes down. A second gesture
+  // only moves the receiver and never restarts the picture transition.
+  const room=currentRoom()
+  if(room==='phone')receiver.set(calling,!open)
   if(unlocked===open)return
   unlocked=open
   document.body.classList.toggle('unlocked',open)
-  project.setAttribute('aria-hidden',String(!open))
+  subjects[room].setAttribute('aria-pressed',String(open))
+  subjects[room].setAttribute('aria-label',open?(room==='bb'?'收起 Baoboo 视频':'收起展览现场照片'):labels[room])
+  if(room==='bb'){
+    baoboo.set(open)
+    bbFilm.set(open)
+  }
   msg.replaceChildren(...currentHint())
-  // Preserve the current fingertip frame as the project slides into view.
   if(!open&&!stream)draw()
 }
-project.addEventListener('click',()=>setProject(false))
+for(const [name,button] of Object.entries(subjects)){
+  button.addEventListener('click',e=>{
+    if(!e.defaultPrevented&&document.body.dataset.revealed===name&&!entry.active&&!entry.travelling)setProject(!unlocked)
+  })
+}
 const entry=createEntry(startHome,(home,destination)=>{
   setProject(false)
-  chime.reset()
+  chime.reset(true)
   roomControls.reset()
   chimeActive=!home && destination==='chime'
   bbActive=!home && destination==='bb'
   displayScene(home)
+  markPage(home?"home":"works")
   const url=new URL(location.href)
   if(home)url.searchParams.delete('scene')
   else url.searchParams.set('scene',destination)
@@ -108,7 +128,79 @@ const entry=createEntry(startHome,(home,destination)=>{
   points=[]
   draw()
 },chimeActive?'chime':bbActive?'bb':'phone')
-const roomControls=createRoomControls(entry)
+const roomControls=createRoomControls(entry,()=>setProject(true))
+
+// Navigation stays independent of the camera and shares the room transitions.
+const nav=document.querySelector('#home-labels')
+const panelEntry={active:false,sweep(){}}
+const panelHands=result=>{
+  const pair=[null,null]
+  result.landmarks.forEach((lm,i)=>{
+    const index=Number(result.handedness[i][0].categoryName==='Right')
+    pair[index]=pose(result.worldLandmarks[i],result.gestures[i][0],lm[9].x,lm[9].y)
+  })
+  return pair
+}
+function markPage(name){
+  for(const link of nav.querySelectorAll('button')){
+    if(link.dataset.page===name)link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  }
+}
+function navigate(name){
+  if(entry.travelling)return
+  const body=document.body
+  const panel=name==='contact'||name==='about'
+  const fromPanel=body.dataset.panel
+  if(fromPanel===name&&name==='contact'){replayLetter();return}
+  homeControl=homeGestures()
+  roomControls.reset()
+  setProject(false)
+  for(const el of document.querySelectorAll('#entry,#room-stage,#camera-frame,#camera'))el.inert=panel
+  if(panel){
+    body.dataset.panel=name
+    markPage(name)
+    if(name==='contact')replayLetter()
+  }else{
+    delete body.dataset.panel
+    if(name==='home'&&!entry.active)entry.returnHome()
+    if(name==='works'&&entry.active)entry.visit('phone')
+    markPage(name)
+  }
+  const next=new URL(location.href)
+  if(panel)next.searchParams.set('scene',name)
+  else if(name==='home')next.searchParams.delete('scene')
+  else next.searchParams.set('scene',currentRoom())
+  history.replaceState(null,'',next)
+}
+function replayLetter(){
+  const letter=document.querySelector('#letter')
+  letter.classList.remove('opening')
+  void letter.offsetWidth
+  letter.classList.add('opening')
+}
+nav.addEventListener('click',e=>{
+  const name=e.target.closest('button')?.dataset.page
+  if(name)navigate(name)
+})
+document.querySelector('#letter').onclick=replayLetter
+for(const cue of document.querySelectorAll('.side-guide')){
+  cue.onclick=()=>roomControls.act(cue.dataset.direction)
+}
+window.addEventListener('keydown',e=>{
+  if(document.body.dataset.panel){
+    if(['Escape','Backspace'].includes(e.key)){e.preventDefault();navigate('home')}
+    if(e.target===document.body||e.key==='Escape'||e.key==='Backspace')e.stopImmediatePropagation()
+  }else if(!entry.active&&!entry.travelling&&!e.target.closest('#bb-controls')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault()
+    roomControls.act(e.key==='ArrowLeft'?'right':'left')
+  }
+},true)
+if(gestures){
+  markPage(entry.active?'home':'works')
+  if(['about','contact'].includes(params.get('scene')))queueMicrotask(()=>navigate(params.get('scene')))
+}
+
 if(gestures)msg.replaceChildren(...currentHint())
 const letters=[...'puddingmin']
 const guideElement=document.querySelector('#call-guide')
@@ -167,6 +259,10 @@ function updatePreviewTips(hands=[]){
   while(previewTips.childElementCount>count)previewTips.lastElementChild.remove()
 }
 function draw(result){
+  if(document.body.dataset.panel){
+    if(result&&homeControl(panelHands(result),1,performance.now(),panelEntry).returning)navigate("home")
+    return
+  }
   updatePreviewTips(result?.landmarks)
   const targets=[],poses=[null,null]
   const now=performance.now(),calling=inPhone(),atTop=window.scrollY<2
@@ -190,7 +286,7 @@ function draw(result){
       })
       indices.forEach((index,j)=>{targets[index]=tips[j]})
       // The pose can be reported as a fist. Reserve it for the phone
-      // before the left-hand close for returning home is considered.
+      // before a fist can arm the return gesture.
       if(calling && atTop && isPhonePose(tips,Math.min(w,h),result.worldLandmarks[i])){
         const offset=phoneOffset(tips,w,h)
         if(!phone||offset<phone.offset)phone={indices,tips,offset}
@@ -199,23 +295,24 @@ function draw(result){
         const y=[0,5,9,13,17].reduce((a,j)=>a+hand[j].y,0)/5
         const world=result.worldLandmarks[i]
         const current=pose(world,result.gestures[i][0],w/2+(.5-x)*video.videoWidth*s,h/2+(y-.5)*video.videoHeight*s)
-        if(calling && !rightGroup && current.kind==='fist' && !isCompactFist(world))continue
+        if(calling && current.kind==='fist' && !isCompactFist(world))continue
         poses[+rightGroup]=current
         poses[+rightGroup].radius=Math.hypot((hand[5].x-hand[17].x)*video.videoWidth,(hand[5].y-hand[17].y)*video.videoHeight)*s
       }
     }
+    if(chimeActive&&!entry.travelling&&atTop)chime.update(result,now)
     if(gestures && !entry.active){
       const unit=Math.min(w,h)
       // A relaxed phone shape can also look like the end of a downward
       // swipe. Discard its approach so moving into place is never a command.
-      if(phone)roomControls.clearHands()
+      const rolling=chimeActive&&chime.rolling
+      if(phone||rolling)roomControls.clearHands()
       else if(roomControls.update(result,now,video.videoWidth*s/unit,video.videoHeight*s/unit))return
-      // Allow a short close while changing shape in the telephone room.
-      const {returning}=homeControl([phone?null:poses[0],null],unit,now,entry,calling?260:undefined)
-      if(returning)return entry.returnHome()
+      // A clenched hand only arms the return. Opening it completes the gesture.
+      const {returning}=homeControl(phone||rolling?[null,null]:poses,unit,now,entry)
+      if(returning&&!entry.travelling)return entry.returnHome()
     }
-    if(chimeActive&&!entry.travelling&&atTop)chime.update(result,now)
-    else if(!bbActive&&!unlocked)msg.textContent=hands.length?'已识别 '+hands.length+' 只手':entry.active?homeHint[0].textContent:gestures?phoneHint[0].textContent:'请将手放入画面'
+    if(!chimeActive&&!bbActive&&!unlocked)msg.textContent=hands.length?'已识别 '+hands.length+' 只手':entry.active?homeHint[0].textContent:gestures?phoneHint[0].textContent:'请将手放入画面'
   }
   const match=calling?guide.update(phone,now,w,h):null
   ctx.clearRect(0,0,w,h)
@@ -245,7 +342,7 @@ function draw(result){
       msg.textContent=status
     }
   }else if(gestures){
-    if(match.trigger)return setProject(true)
+    if(match.trigger)return setProject(true,true)
     if(result&&match.released)receiver.set(false)
     if(result&&!unlocked)msg.textContent=match.inside?'电话手势 · 保持片刻':phone?'将手移至电话附近':phoneHint[0].textContent
   }
