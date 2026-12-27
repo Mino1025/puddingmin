@@ -2,7 +2,7 @@ import {homeGestures} from './home-gestures.js?v=afb88e734cbd'
 import {pose,gestureControl,isPhonePose,isCompactFist} from './gesture.js?v=dc55d258373b'
 import {createCallGuide,phoneOffset} from './call-guide.js?v=0f0f3b4d6a38'
 import {createReceiver} from './receiver.js?v=b1f02008fa6c'
-import {createEntry} from './entry.js?v=c35d603b3935'
+import {createEntry} from './entry.js?v=600c6e953ba8'
 import {createRoomControls} from './room-controls.js?v=5e5bfeddfafd'
 import {createWindChime} from './wind-chime.js?v=cbf83a5315e3'
 const params=new URLSearchParams(location.search)
@@ -141,9 +141,11 @@ resize()
 window.onresize=resize
 // The ten squares preserve the individual printed glyphs, edges and halos.
 const fingerArt=document.querySelector('#finger-art')
-await fingerArt.decode()
-const tile=fingerArt.naturalHeight
+// Start remains responsive while the fingertip sheet is downloading.
+if(!gestures)await fingerArt.decode()
 function circle(index,x,y,radius){
+  const tile=fingerArt.naturalHeight
+  if(!fingerArt.complete||!tile)return
   const size=radius*tile/84
   ctx.drawImage(fingerArt,index*tile,0,tile,tile,x-size/2,y-size/2,size,size)
 }
@@ -286,6 +288,7 @@ cameraView.onclick=()=>{if(stream)stop()}
 button.onclick=async()=>{
   if(stream)return stop()
   button.disabled=true
+  if(gestures)entry.explore()
   msg.removeAttribute('role')
   msg.textContent='正在启动手部识别…'
   try{

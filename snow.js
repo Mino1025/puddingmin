@@ -5,7 +5,7 @@ export function createSnow(scene){
   scene.append(canvas)
   const ctx=canvas.getContext('2d')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let width,height,frame,previous,active=false,time=0,camera
+  let width,height,frame,previous,active=false,falling=false,time=0,camera
   const particles=[],settled=[],gusts=[]
   const art=scene.querySelector('#keyhole')
   const layer=document.createElement('canvas')
@@ -180,7 +180,8 @@ export function createSnow(scene){
     ground.setTransform(scale,0,0,scale,0,0)
     dirty=true
     if(!seeded)seed()
-    const n=Math.min(480,Math.max(64,Math.round(width*height/4600)))
+    // The bird needs its snowy ledge on the very first frame, before snowfall.
+    const n=falling?Math.min(480,Math.max(64,Math.round(width*height/4600))):0
     while(particles.length<n){
       particles.push({phase:Math.random(),duration:6+Math.random()*6,cycle:-1})
     }
@@ -244,7 +245,7 @@ export function createSnow(scene){
     if(!active||document.hidden)return
     resize()
     previous=performance.now()
-    if(!reduced.matches)frame=requestAnimationFrame(tick)
+    if(falling&&!reduced.matches)frame=requestAnimationFrame(tick)
   }
   window.addEventListener('resize',sync)
   document.addEventListener('visibilitychange',sync)
@@ -254,9 +255,9 @@ export function createSnow(scene){
     layer.style.opacity=view.fade
     if(active&&reduced.matches)draw()
   }
-  return {get covered(){return covered},sweep,setCamera,setActive(enabled){
+  return {get covered(){return covered},sweep,setCamera,setActive(enabled,animate){
     active=enabled
-
+    falling=animate
     gusts.length=0
     sync()
   }}

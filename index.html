@@ -8,10 +8,10 @@
 <link rel="modulepreload" href="call-guide.js?v=0f0f3b4d6a38">
 <link rel="modulepreload" href="receiver.js?v=b1f02008fa6c">
 <link rel="modulepreload" href="frame.js?v=b45318c72557">
-<link rel="modulepreload" href="snow.js?v=739bb5189314">
+<link rel="modulepreload" href="snow.js?v=5c803ddfbea8">
 <link rel="modulepreload" href="towers.js?v=a6e507ef2220">
 <link rel="modulepreload" href="entrance-camera.js?v=aaf307b941fd">
-<link rel="modulepreload" href="entry.js?v=c35d603b3935">
+<link rel="modulepreload" href="entry.js?v=600c6e953ba8">
 <link rel="modulepreload" href="finger-roll.js?v=1a887da04f0c">
 <link rel="modulepreload" href="room-gestures.js?v=093131614fd7">
 <link rel="modulepreload" href="room-controls.js?v=5e5bfeddfafd">
@@ -60,7 +60,7 @@ body.has-scenes:has(#camera[aria-pressed=false]) #call-guide{visibility:hidden}
 #entry-paper{position:absolute;inset:-3% -8%;background:var(--sky-paper) center/auto 100% repeat-x}
 #entry-snow{z-index:1}
 #frame-layer{display:none;position:fixed;inset:0;pointer-events:none;opacity:var(--frame-visibility,1);filter:drop-shadow(0 1px 1.6px rgb(69 74 104 / 15%))}
-.has-scenes.is-entry #frame-layer{display:block}
+.has-scenes.is-entry.exploring #frame-layer{display:block}
 #entry-frame,#frame-growth,#tower-surface{position:absolute;inset:0}
 #keyhole{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(265vw,calc(100dvh * 16 / 9));height:auto;aspect-ratio:16/9}
 #tower-source{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -71,7 +71,7 @@ body.has-scenes:has(#camera[aria-pressed=false]) #call-guide{visibility:hidden}
 #keyhole .bb-window{width:max(44px,4.375%);height:max(48px,11%);--glow:#ffab53}
 #keyhole button::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side,var(--glow),transparent);
   opacity:0;transition:opacity .18s;pointer-events:none}
-#entry:not([data-opening],.approaching) #keyhole button:is(:hover,:focus-visible,.aimed)::after{opacity:.54}
+.exploring #entry:not([data-opening],.approaching) #keyhole button:is(:hover,:focus-visible,.aimed)::after{opacity:.54}
 #keyhole button:focus-visible{outline:2px solid var(--glow);border-radius:50%}
 #entry[data-opening]{pointer-events:none;will-change:filter,opacity,scale}
 body:has(#entry[data-opening=phone]) main{visibility:visible}
@@ -310,14 +310,14 @@ body:has(#camera[aria-pressed=true]) #camera-frame:has(video.preview) ~ #home-ge
 #home-gesture,.cue-palm{
   --open-hand:path("M51.54 32.66 C51.71 39.4 53.6 45.45 53.12 51.55 52.3 61.97 44.51 69.33 35.11 70.81 24.27 72.51 16.43 66.85 11.26 57.78 8.38 52.72 -7.69 31.67 7.02 31.33 7.02 31.33 -.08 11.54 -.08 11.54 -.68 9.86 1.13 6.84 2.57 6.42 4.68 5.82 7.87 6.7 8.75 9.01 11.53 16.38 13.73 23.39 17.45 30.94 21.04 24.52 8.05 .37 18.49 0 26.11 -.26 24.36 20.4 28.4 28.6 32.96 22.91 23.46 .85 33.11 .82 35.26 .82 37.59 2.45 37.78 5.35 37.78 5.35 39.23 27.07 39.23 27.07 39.28 27.83 41.97 28.48 42.29 28.14 42.29 28.14 45.32 13.12 45.32 13.12 45.79 10.81 48.82 9.2 50.75 9.75 58.16 11.85 51.28 22.59 51.54 32.66 Z");
   --fist:path("M50.5 32.5 C50.7 38.5 52.2 43 49.7 48 46.2 56 40 59 33 59.5 22 61 14 56 9 49 5 44 -1 31 5.5 28 5.5 28 4.8 21.5 4.8 21.5 4.4 17.9 6 15.6 9.3 15.4 12.5 15.1 15.32 16.9 15.5 19.35 15.8 21 15.4 22 16.25 23.5 16.2 19.5 14.9 11.5 22.1 11.3 28.3 11.3 27.5 18.5 28.5 22.5 28.9 18.3 27.2 11.8 34.2 12.3 37.6 12.4 39.5 14.5 39.7 17.8 39.7 17.8 40.2 23 40.2 23 40.3 23.8 40.4 24.5 40.9 23.8 40.9 23.8 41.1 22 41.1 22 41.4 19 44.1 17.7 46.8 18.7 51.2 19.3 50.5 26.3 50.5 32.5 Z")}
-.is-entry #home-gesture{display:block}
+.is-entry.exploring #home-gesture{display:block}
 #home-gesture .palm{d:var(--open-hand)}
 #home-gesture .folds{opacity:0;fill:none;stroke:#a29b83;stroke-width:1.7;stroke-linecap:round}
 @keyframes open-palm{0%,18%,94%,100%{d:var(--fist)}56%,74%{d:var(--open-hand)}}
 @keyframes unfold-fingers{0%,18%,94%,100%{opacity:.8}34%,82%{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
-  .is-entry #home-gesture .palm{animation:open-palm 3.32s ease-in-out infinite}
-  .is-entry #home-gesture .folds{animation:unfold-fingers 3.32s ease-in-out infinite}
+  .is-entry.exploring #home-gesture .palm{animation:open-palm 3.32s ease-in-out infinite}
+  .is-entry.exploring #home-gesture .folds{animation:unfold-fingers 3.32s ease-in-out infinite}
 }
 
 /* Only the current work's gesture appears, at the foot of its first screen. */
@@ -439,6 +439,6 @@ body:not(.is-entry)[data-revealed=bb] #bb-content{display:flow-root}
 @media(pointer:coarse){body{--preview-bar:max(34px,calc(var(--preview-unit) * 35.234))}}
 @media(prefers-reduced-motion:reduce){body{--preview-motion:0s}}
 </style>
-<script type="module" src="app.js?v=f6d383f4c3e6"></script>
+<script type="module" src="app.js?v=6637d21e6b05"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

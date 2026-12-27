@@ -1,5 +1,5 @@
 import {mountFrame} from './frame.js?v=b45318c72557'
-import {createSnow} from './snow.js?v=739bb5189314'
+import {createSnow} from './snow.js?v=5c803ddfbea8'
 import {createCamera} from './entrance-camera.js?v=aaf307b941fd'
 
 const limit=v=>Math.max(-1,Math.min(1,v))
@@ -15,9 +15,17 @@ export function createEntry(start,change,initialRoom){
   let frame=0,last=0,spanStart=0
   let originX=0,originY=0
   document.body.classList.toggle('is-entry',active)
-  mountFrame(document.querySelector('#frame-layer'))
+  let exploring=false
   const snow=createSnow(scene)
   const camera=createCamera(scene,snow)
+  // The first Start click cues the artwork, independently of camera permission.
+  function explore(){
+    if(exploring||!active)return
+    exploring=true
+    document.body.classList.add('exploring')
+    mountFrame(document.querySelector('#frame-layer'))
+    snow.setActive(active,exploring)
+  }
   const gates=[...art.querySelectorAll('button[data-gate]')]
   let aimed=null,pinchGate='phone'
 
@@ -48,7 +56,7 @@ export function createEntry(start,change,initialRoom){
     camera.paint(p,mx,my)
   }
   refresh()
-  snow.setActive(active)
+  snow.setActive(active,exploring)
   new ResizeObserver(refresh).observe(scene)
 
   function show(home,next='phone'){
@@ -71,7 +79,7 @@ export function createEntry(start,change,initialRoom){
       my=lookY=originY
     }
     refresh()
-    snow.setActive(home)
+    snow.setActive(home,exploring)
     change(home,next)
   }
   function schedule(){
@@ -126,7 +134,7 @@ export function createEntry(start,change,initialRoom){
     scene.classList.toggle('approaching',p>.29)
     camera.aim(next,true)
     refresh()
-    if(to===0&&p===1)snow.setActive(true)
+    if(to===0&&p===1)snow.setActive(true,exploring)
     travel={from:p,to,began:performance.now()}
     schedule()
   }
@@ -149,7 +157,7 @@ export function createEntry(start,change,initialRoom){
     schedule()
   }
   function look(x,y,isHand=false){
-    if(!active||travel)return
+    if(!exploring||!active||travel)return
     hand=isHand
     if(reduced.matches)x=y=0
     if(x===lookX&&y===lookY)return
@@ -250,7 +258,7 @@ export function createEntry(start,change,initialRoom){
     if(event.key==='Enter'&&event.target===document.body)enter(selected())
   })
   return {
-    returnHome,track,
+    explore,returnHome,track,
     get covered(){return selected()==='phone'&&snow.covered},
     get active(){return active},
     get travelling(){return !!travel},
