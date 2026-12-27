@@ -11,7 +11,7 @@
 <link rel="modulepreload" href="snow.js?v=5c803ddfbea8">
 <link rel="modulepreload" href="towers.js?v=a6e507ef2220">
 <link rel="modulepreload" href="entrance-camera.js?v=aaf307b941fd">
-<link rel="modulepreload" href="entry.js?v=600c6e953ba8">
+<link rel="modulepreload" href="entry.js?v=74e4203b6f79">
 <link rel="modulepreload" href="finger-roll.js?v=1a887da04f0c">
 <link rel="modulepreload" href="room-gestures.js?v=093131614fd7">
 <link rel="modulepreload" href="room-controls.js?v=5e5bfeddfafd">
@@ -60,7 +60,7 @@ body.has-scenes:has(#camera[aria-pressed=false]) #call-guide{visibility:hidden}
 #entry-paper{position:absolute;inset:-3% -8%;background:var(--sky-paper) center/auto 100% repeat-x}
 #entry-snow{z-index:1}
 #frame-layer{display:none;position:fixed;inset:0;pointer-events:none;opacity:var(--frame-visibility,1);filter:drop-shadow(0 1px 1.6px rgb(69 74 104 / 15%))}
-.has-scenes.is-entry.exploring #frame-layer{display:block}
+.has-scenes.is-entry #frame-layer{display:block}
 #entry-frame,#frame-growth,#tower-surface{position:absolute;inset:0}
 #keyhole{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(265vw,calc(100dvh * 16 / 9));height:auto;aspect-ratio:16/9}
 #tower-source{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -439,6 +439,6 @@ body:not(.is-entry)[data-revealed=bb] #bb-content{display:flow-root}
 @media(pointer:coarse){body{--preview-bar:max(34px,calc(var(--preview-unit) * 35.234))}}
 @media(prefers-reduced-motion:reduce){body{--preview-motion:0s}}
 </style>
-<script type="module" src="app.js?v=6637d21e6b05"></script>
+<script type="module" src="app.js?v=910b1a72a4cc"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

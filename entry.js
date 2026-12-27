@@ -15,15 +15,15 @@ export function createEntry(start,change,initialRoom){
   let frame=0,last=0,spanStart=0
   let originX=0,originY=0
   document.body.classList.toggle('is-entry',active)
+  mountFrame(document.querySelector('#frame-layer'))
   let exploring=false
   const snow=createSnow(scene)
   const camera=createCamera(scene,snow)
-  // The first Start click cues the artwork, independently of camera permission.
+  // The hand cue starts on click, without restarting the opening ornament.
   function explore(){
     if(exploring||!active)return
     exploring=true
     document.body.classList.add('exploring')
-    mountFrame(document.querySelector('#frame-layer'))
     snow.setActive(active,exploring)
   }
   const gates=[...art.querySelectorAll('button[data-gate]')]
