@@ -11,11 +11,11 @@
 <link rel="modulepreload" href="work-shapes.js?v=2169f5f8d1c1">
 <link rel="modulepreload" href="work-art.js?v=d76389d5ec52">
 <link rel="modulepreload" href="bb-film.js?v=af489286c757">
-<link rel="modulepreload" href="frame.js?v=cfc831853a5f">
-<link rel="modulepreload" href="snow.js?v=2a40ebacf115">
+<link rel="modulepreload" href="frame.js?v=bd387435b0f0">
+<link rel="modulepreload" href="snow.js?v=101e427e0f3a">
 <link rel="modulepreload" href="towers.js?v=a6e507ef2220">
 <link rel="modulepreload" href="entrance-camera.js?v=2d6f8eeefb57">
-<link rel="modulepreload" href="entry.js?v=8cc5c18443f4">
+<link rel="modulepreload" href="entry.js?v=87eab77f2820">
 <link rel="modulepreload" href="finger-roll.js?v=0ff4ac97670e">
 <link rel="modulepreload" href="room-gestures.js?v=3ccc6a76fc58">
 <link rel="modulepreload" href="room-controls.js?v=ec5303231419">
@@ -390,18 +390,17 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
   <button id="letter" type="button" aria-label="重播打开信封的动画">
     <div class="mail-body">
       <div class="vellum back"></div>
-      <svg class="flap" viewBox="0 0 660 315" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="fold" x2="0" y2="1">
-            <stop stop-color="#f4f1f2" stop-opacity=".85"/><stop offset="1" stop-color="#e2dfe1" stop-opacity=".69"/>
-          </linearGradient>
-          <filter id="fibre"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-          <pattern id="fibres" width="150" height="150" patternUnits="userSpaceOnUse"><rect width="150" height="150" filter="url(#fibre)" opacity=".09"/></pattern>
-          <path id="lid" d="M1 314Q2 285 28 261L298 18Q330 -10 362 18L632 261Q658 285 659 314Z"/>
-        </defs>
-        <use href="#lid" fill="url(#fold)" stroke="#fff" stroke-opacity=".76" stroke-width="2"/>
-        <use href="#lid" fill="url(#fibres)"/>
-      </svg>
+      <div class="hinge">
+        <svg class="flap" viewBox="0 0 660 315" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="fold" x2="0" y2="1">
+              <stop stop-color="#f4f1f2" stop-opacity=".85"/><stop offset="1" stop-color="#e2dfe1" stop-opacity=".69"/>
+            </linearGradient>
+            <path id="lid" d="M1 314Q2 285 28 261L298 18Q330 -10 362 18L632 261Q658 285 659 314Z"/>
+          </defs>
+          <use href="#lid" fill="url(#fold)" stroke="#fff" stroke-opacity=".76" stroke-width="2"/>
+        </svg>
+      </div>
       <div class="stationery"></div>
       <svg class="pocket" viewBox="0 0 660 464" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -413,7 +412,6 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
           <use href="#wing"/><use href="#wing" transform="translate(660 0) scale(-1 1)"/>
           <use href="#basefold" fill="url(#fold)"/>
         </g>
-        <use href="#basefold" fill="url(#fibres)"/>
         <path d="M1 1H659" stroke="white" stroke-opacity=".8" stroke-width="3"/>
       </svg>
     </div>
@@ -684,39 +682,53 @@ body[data-revealed]:not(.is-entry) #camera-frame{bottom:19dvh;--preview-width:mi
 body[data-panel=contact] #contact-page,body[data-panel=about] #about-page{display:grid}
 body[data-panel] :is(#camera-frame,#home-gesture,#camera,body>canvas){visibility:hidden}
 #about-page{font:clamp(42px,9vw,160px)/1 'Bootzy TM',sans-serif;color:#6d624d}
-#letter{width:min(55vw,75dvh);aspect-ratio:660/464;position:relative;perspective:1500px}
+#contact-page{overflow:clip}
+body[data-panel=contact] :is(#entry,#room-stage){visibility:hidden}
+#letter{width:min(55vw,75dvh);aspect-ratio:660/464;position:relative}
 @media(max-aspect-ratio:1/1){#letter{width:80vw}}
-.mail-body,.back,.pocket,.flap,.stationery{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.mail-body{transform:rotate(-2deg)}
+.mail-body,.back,.pocket,.hinge,.flap,.stationery{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .back{background:linear-gradient(145deg,#e4e1e0a6,#f6f4f4dd);box-shadow:0 1.4em 3em #71553523,0 2px 5px #674e3726}
 .stationery{inset:3%;width:94%;height:94%;background:white;box-shadow:0 6px 20px #72583622}
-.pocket,.flap{filter:drop-shadow(0 2px 3px #6d5b4920)}
-.flap{top:auto;bottom:100%;height:68%;transform-origin:50% 100%;transform:perspective(1200px) rotateX(-180deg);z-index:2}
-.opening .mail-body{animation:mail-out 4.25s both}
-.opening .stationery{animation:letter-out 4.25s both}
-.opening .flap{animation:unseal 4.25s both}
-@keyframes unseal{
-  0%,13%{transform:perspective(1200px) rotateX(-180deg)}
-  22%{transform:perspective(1200px) rotateX(-90deg);z-index:2}
-  22.1%{z-index:0}
-  31%,100%{transform:perspective(1200px) rotateX(0);z-index:0}
+.flap{top:auto;bottom:100%;height:68%;transform-origin:50% 100%}
+/* Travel and rotation overlap. The letter and the envelope then separate
+   in the same coordinate system, so the letter never counter-animates. */
+#letter.opening{animation:mail-enter 1.12s cubic-bezier(.16,.54,.32,1) both}
+.opening .mail-body{animation:mail-turn 4.3s both}
+.opening :is(.back,.pocket,.hinge){animation:mail-drop 1.57s 1.24s cubic-bezier(.52,0,.8,.48) both}
+.opening .hinge{animation-name:mail-drop,mail-depth;animation-duration:1.57s,.58s;
+  animation-delay:1.24s,1.24s;animation-timing-function:cubic-bezier(.52,0,.8,.48),steps(1,end)}
+.opening .flap{animation:mail-unfold .58s 1.24s cubic-bezier(.37,0,.63,1) both}
+.opening .stationery{animation:mail-drift 3.06s 1.24s both}
+@keyframes mail-enter{
+  from{transform:translate3d(calc(50vw + 65%),0,0)}
+  to{transform:translate3d(0,0,0)}
 }
-@keyframes mail-out{
-  0%,6%{transform:rotate(-2deg)}
-  16%{transform:translateY(2%) rotate(4deg)}
-  24%{transform:translateY(22%) rotate(4deg)}
-  40%{transform:translateY(97%) rotate(3deg)}
-  60%,100%{transform:translateY(calc(55dvh + 125%)) rotate(0)}
+@keyframes mail-turn{
+  0%{transform:rotate(-14deg);animation-timing-function:cubic-bezier(.36,.08,.52,1)}
+  34%{transform:rotate(4deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  100%{transform:rotate(-1.25deg)}
 }
-@keyframes letter-out{
-  0%,20%{transform:none}
-  24%{transform:translateY(-9%)}
-  40%{transform:translate(-5%,-103.2%) scale(1.04)}
-  60%{transform:translateY(calc(-55dvh - 132.98%)) scale(1.07) rotate(1deg)}
-  100%{transform:translateY(calc(-55dvh - 132.98%)) scale(1.12) rotate(-1deg)}
+@keyframes mail-unfold{
+  from{transform:perspective(1400px) rotateX(-180deg)}
+  to{transform:perspective(1400px) rotateX(0deg)}
 }
-@media(prefers-reduced-motion:reduce){#letter.opening *{animation-duration:1ms}}
+/* Swap depth only at the instant the flap is edge-on. */
+@keyframes mail-depth{0%{z-index:2}50%,100%{z-index:0}}
+@keyframes mail-drop{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(0,max(245%,calc(55dvh + 130%)),0)}
+}
+@keyframes mail-drift{
+  0%{transform:translate3d(0,0,0) scale(1);animation-timing-function:ease-in-out}
+  13%{transform:translate3d(0,3.5%,0) scale(1);animation-timing-function:cubic-bezier(.24,0,.22,1)}
+  100%{transform:translate3d(0,0,0) scale(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+  #letter.opening,#letter.opening *{animation:none}
+  #letter :is(.hinge,.back,.pocket){display:none}
+}
 </style>
-<script type="module" src="app.js?v=9f9d0b7cde99"></script>
+<script type="module" src="app.js?v=4ad0f119831a"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

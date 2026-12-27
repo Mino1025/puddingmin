@@ -127,7 +127,7 @@ export function createSnow(scene){
     if(hits.length)settle(hits[Math.floor(Math.random()*hits.length)],x,Math.random()*4)
   }
   function sweep(prev,hand,speed){
-    if(!active||document.hidden)return
+    if(!active||document.hidden||document.body.dataset.panel==='contact')return
     const unit=Math.min(width,height)
     const rect=art.getBoundingClientRect()
     const dx=hand.x-prev.x,dy=hand.y-prev.y
@@ -249,6 +249,7 @@ export function createSnow(scene){
   }
   window.addEventListener('resize',sync)
   document.addEventListener('visibilitychange',sync)
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-panel']})
   reduced.addEventListener('change',sync)
   function setCamera(view){
     camera=view

@@ -99,7 +99,7 @@ export function mountFrame(layer){
     if(!visible)started=undefined
   }
   function animate(){
-    if(finished||reduced.matches)return finish()
+    if(finished||reduced.matches||document.body.dataset.panel==='contact')return finish()
     try{
       reveal??=trace(canvas)
     }catch(error){
@@ -124,7 +124,7 @@ export function mountFrame(layer){
     started??=performance.now()
     function paint(now){
       const t=Math.max(0,(now-started)/(reveal?3200:1000))
-      if(t>=1)return finish()
+      if(t>=1||document.body.dataset.panel==='contact')return finish()
       const progress=t-.045*Math.sin(2*Math.PI*t)
       showLabels(progress)
       if(out){
