@@ -114,6 +114,8 @@ body[data-revealed]:not(.is-entry) .work-photo{pointer-events:auto}
 .work-line{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .work-photo[aria-pressed=true] .photo-field{opacity:1}
 .work-photo[aria-pressed=true] .work-line{stroke:#faf6e3}
+#telephone[aria-pressed=true] .phone-line{animation:phone-outline-fade .6s ease-in-out 2s forwards}
+@keyframes phone-outline-fade{from{opacity:1}to{opacity:0}}
 /* Keep the snap targets measurable. Only the canvas paints tracked fingertips. */
 #call-guide circle{visibility:hidden}
 #call-guide.tracking image,.unlocked #call-guide image{opacity:0}
