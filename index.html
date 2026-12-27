@@ -15,7 +15,7 @@
 <link rel="modulepreload" href="finger-roll.js?v=1a887da04f0c">
 <link rel="modulepreload" href="room-gestures.js?v=093131614fd7">
 <link rel="modulepreload" href="room-controls.js?v=5e5bfeddfafd">
-<link rel="modulepreload" href="wind-chime.js?v=cbf4e358e303">
+<link rel="modulepreload" href="wind-chime.js?v=cbf83a5315e3">
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="castle-scene.png">
 <style>
@@ -117,8 +117,7 @@ body.is-chime{--ink:#715929;--paper:#faf8f4;background:#f9f7f3}
 #roll-guide{position:absolute;width:min(100vh,136vw);height:min(100vh,136vw);pointer-events:none;fill:#ffdc70;fill-opacity:0;
   stroke:#86652e;stroke-width:2.4;stroke-opacity:.32}
 #roll-guide.mirrored{transform:scaleX(-1)}
-#roll-guide circle{animation:curl-finger 3.9s ease-in-out var(--delay) infinite;
-  transition:stroke .15s,stroke-opacity .15s,fill-opacity .15s}
+#roll-guide circle{transition:stroke .15s,stroke-opacity .15s,fill-opacity .15s}
 #roll-guide .folded{stroke-opacity:.66;fill-opacity:.22}
 #roll-guide .next{stroke:#bd8214;stroke-opacity:.85;fill-opacity:.15}
 /* The door reveals the paper. Only the centre and then the finger guides fade in. */
@@ -206,7 +205,10 @@ body.is-chime{--ink:#715929;--paper:#faf8f4;background:#f9f7f3}
       <path class="contour"/>
       <path class="crease" d="M57 44 L57 55 C58 62 67 62 68 54 L68 47"/>
     </g>
-    <g class="thumb"><path class="contour"/></g>
+    <g class="thumb">
+      <path class="crease" d="M68 47 C77 45 83 55 77 68"/>
+      <path class="contour"/>
+    </g>
   </g>
 </svg>
 <button id="pet-bb" class="work-cue" type="button" aria-label="手掌放平，在 BB 头顶来回抚摸，唤醒 BB" title="放平手掌，在 BB 头顶来回抚摸">
@@ -322,8 +324,17 @@ body:has(#camera[aria-pressed=true]) #camera-frame:has(video.preview) ~ #home-ge
 .work-cue{--cue-size:clamp(38px,min(8.8dvh,16vw),144px);--cue-width:var(--cue-size);
   display:none;position:absolute;left:50%;bottom:var(--preview-bottom);transform:translateX(-50%);
   width:var(--cue-width);height:var(--cue-size);color:#936a5b;opacity:.8}
-body:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
-  left:max(50%,calc(var(--home-side) + var(--preview-width) + 8px + var(--cue-width) / 2))}
+/* On narrow phones, centre the cue above the preview, even when it folds. */
+@media(max-width:570px){
+  body:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
+    bottom:calc(var(--preview-bottom) + var(--preview-height) + 8px);
+    --cue-size:clamp(32px,min(8.8dvh,16vw),max(32px,calc(33dvh - var(--preview-bottom) - var(--preview-height) - 8px)));
+    transition:bottom var(--preview-motion)}
+}
+@media(max-width:570px) and (max-height:550px){
+  body:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
+    bottom:var(--preview-bottom);left:max(50%,calc(var(--home-side) + var(--preview-width) + 8px + var(--cue-width) / 2))}
+}
 body[data-revealed=phone]:not(.is-entry,.unlocked) #unlock-hand,
 body[data-revealed=chime]:not(.is-entry) #unlock-hand,
 body[data-revealed=bb]:not(.is-entry) #bb-page:not([data-awake]) ~ #pet-bb{display:block}
@@ -333,28 +344,38 @@ body[data-revealed=bb]:not(.is-entry) #bb-page:not([data-awake]) ~ #pet-bb{displ
 /* The inside three fingers curl together for the phone. For the chime,
    each finger follows its corresponding ring from little finger to thumb. */
 .demonstration{transform-origin:50px 51px}
-.demonstration .little{--delay:0s;
+.demonstration .little{
   --open:path("M21 49 C19 44 12 32 12 28 C12 22 19 20 22 25 C25 30 29 39 33 45");
   --fold:path("M21 49 C21 45 21 41 22 40 C25 36 31 38 32 41 C33 42 33 43 33 45");
   --call:path("M21 49 C16 43 7 34 6 31 C4 26 9 22 14 25 C19 28 27 39 33 45")}
-.demonstration .ring{--delay:.185s;
+.demonstration .ring{
   --open:path("M33 45 C32 36 28 21 28 17 C28 10 37 9 39 16 C41 24 43 36 45 44");
   --fold:path("M33 45 C33 41 33 38 34 36 C37 32 43 34 44 37 C45 39 45 41 45 44")}
-.demonstration .middle{--delay:.37s;
+.demonstration .middle{
   --open:path("M45 44 C45 33 43 18 44 12 C45 5 54 5 55 12 C56 19 56 35 57 44");
   --fold:path("M45 44 C45 40 45 37 46 35 C49 31 55 32 56 36 C57 38 57 41 57 44")}
-.demonstration .index{--delay:.555s;
+.demonstration .index{
   --open:path("M57 44 C59 34 60 21 61 17 C63 10 72 12 72 19 C72 25 69 38 68 47");
   --fold:path("M57 44 C57 41 57 39 58 38 C60 34 66 35 68 40 C69 42 68 45 68 47")}
-.demonstration .thumb{--delay:.74s;
+.demonstration .thumb{
   --open:path("M68 47 C68 51 68 55 69 56 C74 51 79 45 83 44 C89 42 93 48 89 53 C86 57 80 64 77 68");
-  --fold:path("M68 47 C61 48 48 49 43 52 C36 55 40 63 47 63 C53 63 59 61 63 61 C69 61 73 64 77 68");
+  --fold:path("M68 47 C61 46 48 47 43 51 C37 55 40 62 47 62 C53 62 59 60 63 61 C69 62 73 64 77 68");
   --call:path("M68 47 C68 52 67 54 71 54 C78 53 84 51 89 51 C97 51 98 60 91 62 C86 64 81 66 77 68")}
 .demonstration .contour{d:var(--open)}
 .demonstration .crease{opacity:0}
-body[data-revealed=phone] .demonstration{transform:translate(-4px,-4px) rotate(-52deg)}
+body[data-revealed=phone] .demonstration{transform:translate(5px,-2px) rotate(-52deg)}
 body[data-revealed=phone] .contour{d:var(--call,var(--fold))}
-body[data-revealed=phone] .demonstration :not(.little)>.crease{opacity:1}
+body[data-revealed=phone] .demonstration :is(.ring,.middle,.index)>.crease{opacity:1}
+body[data-revealed=chime]:has(#roll-guide:not(.mirrored)) .demonstration{transform:scaleX(-1)}
+#roll-guide [data-tip="20"],.demonstration .little{--delay:0s}
+#roll-guide [data-tip="16"],.demonstration .ring{--delay:.185s}
+#roll-guide [data-tip="12"],.demonstration .middle{--delay:.37s}
+#roll-guide [data-tip="8"],.demonstration .index{--delay:.555s}
+#roll-guide [data-tip="4"],.demonstration .thumb{--delay:.74s}
+@media(prefers-reduced-motion:reduce){
+  body[data-revealed=chime] :is(.little,.ring) .contour{d:var(--fold)}
+  body[data-revealed=chime] :is(.little,.ring) .crease{opacity:1}
+}
 @keyframes call-pose{
   0%,10%,100%{d:var(--open)}
   36%,81%{d:var(--call,var(--fold))}
@@ -362,7 +383,7 @@ body[data-revealed=phone] .demonstration :not(.little)>.crease{opacity:1}
 @keyframes call-creases{0%,24%,91%,100%{opacity:0}36%,81%{opacity:1}}
 @keyframes lift-hand{
   0%,16%,100%{transform:rotate(-4deg)}
-  48%,77%{transform:translate(-4px,-4px) rotate(-52deg)}
+  48%,77%{transform:translate(5px,-2px) rotate(-52deg)}
 }
 @keyframes roll-digit{0%,14%,70%,100%{d:var(--open)}29%,49%{d:var(--fold)}}
 @keyframes roll-crease{0%,22%,62%,100%{opacity:0}29%,49%{opacity:1}}
@@ -386,7 +407,8 @@ body[data-revealed=bb]:not(.is-entry) #bb-page:not([data-awake]) img:active{curs
   .work-cue{animation:hint-arrival .46s ease-out .48s backwards}
   body[data-revealed=phone] .demonstration{animation:lift-hand 3.32s ease-in-out .48s infinite backwards}
   body[data-revealed=phone] .contour{animation:call-pose 3.32s ease-in-out .48s infinite backwards}
-  body[data-revealed=phone] .demonstration :not(.little)>.crease{animation:call-creases 3.32s ease-in-out .48s infinite backwards}
+  body[data-revealed=phone] .demonstration :is(.ring,.middle,.index)>.crease{animation:call-creases 3.32s ease-in-out .48s infinite backwards}
+  body[data-revealed=chime] #roll-guide circle{animation:curl-finger 3.9s ease-in-out var(--delay) infinite}
   body[data-revealed=chime] .contour{animation:roll-digit 3.9s ease-in-out var(--delay) infinite}
   body[data-revealed=chime] .crease{animation:roll-crease 3.9s ease-in-out var(--delay) infinite}
   .caressing{animation:caress-bb 2.1s ease-in-out infinite}
@@ -417,6 +439,6 @@ body:not(.is-entry)[data-revealed=bb] #bb-content{display:flow-root}
 @media(pointer:coarse){body{--preview-bar:max(34px,calc(var(--preview-unit) * 35.234))}}
 @media(prefers-reduced-motion:reduce){body{--preview-motion:0s}}
 </style>
-<script type="module" src="app.js?v=4a8ed30af618"></script>
+<script type="module" src="app.js?v=3a750dc30c15"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

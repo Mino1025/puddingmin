@@ -2,12 +2,11 @@ import {createFingerRoll} from './finger-roll.js?v=1a887da04f0c'
 
 function createRollGuide(guide){
   const rings=guide.querySelectorAll('circle')
-  rings.forEach((node,i)=>{
+  rings.forEach(node=>{
     const [x,y]=node.dataset.to.split(' ').map(Number)
     const dx=x-node.cx.baseVal.value,dy=y-node.cy.baseVal.value
     node.style.setProperty('--dx',dx+'px')
     node.style.setProperty('--dy',dy+'px')
-    node.style.setProperty('--delay',(4-i)*.185+'s')
   })
   return hand=>{
     if(!hand && !guide.classList.contains('tracking'))return
