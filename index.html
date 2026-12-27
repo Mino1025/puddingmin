@@ -701,6 +701,10 @@ body[data-panel=contact] :is(#entry,#room-stage){visibility:hidden}
 .opening .hinge{animation-name:mail-drop,mail-depth;animation-duration:1.57s,.58s;
   animation-delay:1.24s,1.24s;animation-timing-function:cubic-bezier(.52,0,.8,.48),steps(1,end)}
 .opening .flap{animation:mail-unfold .58s 1.24s cubic-bezier(.37,0,.63,1) both}
+.departing .stationery{background:transparent;box-shadow:none;filter:drop-shadow(0 5px 9px #7258361f)}
+.paper-face,.paper-reverse{position:absolute;inset:0;transform-origin:0 0}
+.paper-face{background:white}
+.paper-reverse{background:linear-gradient(135deg,#e6ecff,#a5bff2 78%,#99b4eb)}
 .opening .stationery{animation:mail-drift 3.06s 1.24s both}
 @keyframes mail-enter{
   from{transform:translate3d(calc(50vw + 65%),0,0)}
@@ -731,6 +735,6 @@ body[data-panel=contact] :is(#entry,#room-stage){visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=4ad0f119831a"></script>
+<script type="module" src="app.js?v=62e6a662edb6"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

@@ -149,7 +149,60 @@ function markPage(name){
     else link.removeAttribute('aria-current')
   }
 }
-function navigate(name){
+// Fold the lower right corner across x + 0.5y = c in paper coordinates.
+// Reflect the back across the same crease as the clipping edge of the front.
+let leavingContact=false
+async function flyLetter(){
+  const letter=document.querySelector('#letter')
+  const sheet=letter.querySelector('.stationery')
+  const animations=[]
+  try{
+    // If another link is chosen mid-opening, finish releasing the paper first.
+    const opening=letter.getAnimations({subtree:true})
+    const drop=opening.find(a=>a.animationName==='mail-drop')
+    if(drop&&drop.playState!=='finished'){
+      const remaining=drop.effect.getComputedTiming().endTime-drop.currentTime
+      for(const a of opening)a.playbackRate=Math.max(1,remaining/420)
+      await drop.finished
+    }
+    const front=document.createElement('span'),back=document.createElement('span')
+    front.className='paper-face'
+    back.className='paper-reverse'
+    sheet.append(front,back)
+    letter.classList.add('departing')
+    const slope=.5*sheet.offsetWidth/sheet.offsetHeight
+    const k=2/(1+slope*slope)
+    const edge=c=>(c*100)+'% 0,'+((c-.5)*100)+'% 100%'
+    const reflect=c=>'translate('+k*c*100+'%,'+2*k*c*slope*slope*100+'%) matrix('+
+      [1-k,-k*slope,-k*slope,1-k*slope*slope,0,0].join(',')+')'
+    const timing={duration:485,easing:'cubic-bezier(.32,.03,.24,1)',fill:'both'}
+    animations.push(front.animate([1.5,.93].map(c=>({
+      clipPath:'polygon(0 0,'+edge(c)+',0 100%)'
+    })),timing))
+    animations.push(back.animate([1.5,.93].map(c=>({
+      clipPath:'polygon(100% 0,'+edge(c)+',100% 100%)',
+      transform:reflect(c)
+    })),timing))
+    const flight=sheet.animate([
+      {translate:'0 0',rotate:'0deg'},
+      {translate:'calc(-55vw - 70%) -16%',rotate:'-5deg'}
+    ],{delay:205,duration:665,easing:'cubic-bezier(.46,0,.68,.66)',fill:'both'})
+    animations.push(flight)
+    await flight.finished
+  }finally{
+    for(const a of animations)a.cancel()
+    letter.classList.remove('departing')
+    sheet.querySelectorAll('.paper-face,.paper-reverse').forEach(el=>el.remove())
+  }
+}
+async function navigate(name){
+  if(leavingContact)return
+  if(document.body.dataset.panel==='contact'&&name!=='contact'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    leavingContact=true
+    try{await flyLetter()}catch(error){
+      if(error.name!=='AbortError')console.warn('Contact exit',error)
+    }finally{leavingContact=false}
+  }
   if(entry.travelling)return
   const body=document.body
   const panel=name==='contact'||name==='about'
@@ -176,6 +229,7 @@ function navigate(name){
   history.replaceState(null,'',next)
 }
 function replayLetter(){
+  if(leavingContact)return
   const letter=document.querySelector('#letter')
   letter.classList.remove('opening')
   void letter.offsetWidth
