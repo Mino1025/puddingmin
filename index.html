@@ -17,8 +17,8 @@
 <link rel="modulepreload" href="entrance-camera.js?v=2d6f8eeefb57">
 <link rel="modulepreload" href="entry.js?v=87eab77f2820">
 <link rel="modulepreload" href="finger-roll.js?v=0ff4ac97670e">
-<link rel="modulepreload" href="room-gestures.js?v=3ccc6a76fc58">
-<link rel="modulepreload" href="room-controls.js?v=ec5303231419">
+<link rel="modulepreload" href="room-gestures.js?v=98242fdd10b2">
+<link rel="modulepreload" href="room-controls.js?v=4e187d2aa0cd">
 <link rel="modulepreload" href="wind-chime.js?v=53b0469c7c21">
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="castle-scene.png">
@@ -389,12 +389,12 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
   </button>
 </div>
 <nav id="home-labels" aria-label="Navigation"><span><button type="button" data-page="home">Home</button></span><span><button type="button" data-page="works">Works</button></span><span><button type="button" data-page="about">About</button></span><span><button type="button" data-page="contact">Contact</button></span></nav>
-<button class="side-guide" type="button" data-direction="right" aria-label="上一件作品">
+<button class="side-guide" type="button" data-direction="right" aria-label="上一件作品" title="手掌竖起，指尖向右转约 30°">
   <svg viewBox="0 0 112 78" aria-hidden="true">
     <g transform="translate(32 5) scale(.9)"><path class="cue-palm"/></g>
   </svg>
 </button>
-<button class="side-guide" type="button" data-direction="left" aria-label="下一件作品">
+<button class="side-guide" type="button" data-direction="left" aria-label="下一件作品" title="手掌竖起，指尖向左转约 30°">
   <svg viewBox="0 0 112 78" aria-hidden="true">
     <g transform="translate(32 5) scale(.9)"><path class="cue-palm"/></g>
   </svg>
@@ -674,8 +674,15 @@ body #unlock-hand .crease{fill:none;stroke:#faf6e4;stroke-width:1.7}
 .has-scenes.has-unlocked-work[data-revealed]:not(.is-entry,[data-panel]) .side-guide{display:block}
 .side-guide:hover{color:#736448}
 .side-guide .cue-palm{fill:currentColor}
-@keyframes sweep-hand{0%,18%,100%{translate:12.5px 0}58%,72%{translate:-12.5px 0}}
-@media(prefers-reduced-motion:no-preference){.side-guide g{animation:sweep-hand 2.65s ease-in-out infinite}}
+.side-guide g{transform-box:view-box;transform-origin:61px 66px}
+@keyframes sweep-hand{
+  0%{rotate:0deg;opacity:0}
+  16%{opacity:1}
+  72%{opacity:1}
+  100%{rotate:39deg;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.side-guide g{rotate:30deg}}
+@media(prefers-reduced-motion:no-preference){.side-guide g{animation:sweep-hand 1.65s cubic-bezier(.32,.08,.35,1) infinite}}
 body[data-revealed]:not(.is-entry) #camera-frame{bottom:19dvh;--preview-width:min(16vw,24dvh)}
 @media(max-aspect-ratio:1/1){
   body #room-stage .work-layout :is(h1,h2){font-size:4.55vw;bottom:5.5%;line-height:.9}
@@ -744,6 +751,6 @@ body[data-panel=contact] #room-stage{visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=fbe6beeaa781"></script>
+<script type="module" src="app.js?v=d61231c4ae54"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

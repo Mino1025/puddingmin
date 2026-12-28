@@ -16,13 +16,13 @@ export function roomHand(landmarks,world,width,height){
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
   const size=Math.max(distance(centre([0]),base),distance(centre([5]),centre([17])))
   if(size<.043||measureRoll(world).progress>.49)return null
+  // Measure in mirrored screen pixels. Translation cancels out at the wrist.
+  const wrist=centre([0]),knuckles=centre([5,9,13,17,6,10,14,18])
+  const tilt=Math.atan2(knuckles.x-wrist.x,wrist.y-knuckles.y)*180/Math.PI
   const dx=Math.abs(tip.x-base.x),up=base.y-tip.y
   return {
-    ...palm,size,
-    // The fingers remain extended even when the model calls tightly held
-    // fingers "None". Upright swipes translate the palm. Stroking turns the
-    // fingertips from side to side with almost no vertical palm travel.
-    upright:up>size*.46&&dx<up*.96,
+    ...palm,size,tilt,
+    raised:up>size*.23&&Math.abs(tilt)<68,
     flat:dx>size*.35&&dx>Math.abs(up)*.9,
     touchX:palm.x*.3+tip.x*.7,touchY:palm.y*.3+tip.y*.7
   }
@@ -54,7 +54,7 @@ export function petStroke(){
   return {move,reset}
 }
 
-function swipe(history,h,now,stroking,track){
+function swipe(history,h,now){
   for(const from of history){
     const ms=now-from.time
     if(ms<90)break
@@ -63,28 +63,19 @@ function swipe(history,h,now,stroking,track){
     // For a downward sweep the fingers can point up or sideways. While a
     // palm is stroking BB, only a clear downward translation can navigate.
     if(dy>Math.max(reach,.224,ms*.00055)&&dy>ax*1.28&&from.y<.09)return 'down'
-    if(!stroking&&h.upright&&from.upright&&ax>Math.max(.105,ms*.00035)&&ax>Math.abs(dy)*2){
-      // Keep the same origin through pauses, reversals and brief tracking gaps.
-      track.start=from
-      track.reach=Math.max(.44,Math.min(.53,(h.size+from.size)*1.15))
-      break
-    }
+
   }
   return ''
 }
 
-export function createRoomGestures(preview=()=>{}){
-  let tracks=[],quietUntil=0,owner=null
-  function reset(until=0){tracks=[];quietUntil=until;owner=null}
+export function createRoomGestures(){
+  let tracks=[],quietUntil=0
+  function reset(until=0){tracks=[];quietUntil=until}
   function update(hands,now,bb){
     if(now<quietUntil)return ''
     // Match by position. A palm seen edge-on can change Left/Right labels
     // several times during a single stroke, or drop out during a fast swipe.
     tracks=tracks.filter(t=>now-t.time<300)
-    if(owner&&!tracks.includes(owner)){
-      owner=null
-      preview(0)
-    }
     const pairs=[]
     for(const t of tracks)for(const h of hands){
       const d=Math.hypot(t.x-h.x,t.y-h.y)
@@ -105,9 +96,9 @@ export function createRoomGestures(preview=()=>{}){
       }
       t.x=h.x;t.y=h.y;t.time=now
       t.history=t.history.filter(p=>now-p.time<490)
-      if(bb&&!owner){
+      if(bb){
         const contact=onHead(h.touchX,h.touchY)
-        if(contact&&h.flat)t.strokingUntil=now+370
+        if(contact&&h.flat&&(!h.raised||t.origin==null))t.strokingUntil=now+370
         // Fingers can travel just beyond the edge before turning back.
         // Count that turn only after the hand has touched the crown.
         if(now<t.strokingUntil&&h.touchY>-.32&&h.touchY<.07){
@@ -115,24 +106,28 @@ export function createRoomGestures(preview=()=>{}){
           if(t.pet.move(x,h.touchY,now)&&contact)action='pet'
         }
       }
-      if(!owner&&!action){
-        action=swipe(t.history,h,now,now<t.strokingUntil,t)
-        if(t.start)owner=t
-      }
-      if(owner===t){
-        const dx=h.x-t.start.x,ax=Math.abs(dx)
-        if(!h.upright||now<t.strokingUntil||Math.abs(h.y-t.start.y)>Math.max(.10,ax*.62)||ax<.045){
-          owner=null
-          t.start=null
-          t.history=[]
-          preview(0)
-        }else{
-          const fraction=Math.max(0,(ax-.10)/(t.reach-.10))
-          preview(Math.sign(dx)*Math.min(1,fraction*.82))
-          if(fraction>=1)action=dx<0?'left':'right'
+      if(!action)action=swipe(t.history,h,now)
+      // One deliberate outward wrist turn commits one page. Translation, holding
+      // the final angle and returning toward vertical never count as turns.
+      if(!h.raised||now<t.strokingUntil){
+        t.origin=null
+      }else if(!action){
+        if(t.origin==null&&Math.abs(h.tilt)<=15){
+          t.origin=h.tilt
+          t.since=now
+        }
+        if(t.origin!=null){
+          const angle=h.tilt-t.origin
+          if(Math.abs(angle)<4){
+            t.since=now
+          }else if(now-t.since>950){
+            t.origin=null
+          }else if(now-t.since>=55&&Math.abs(angle)>=30&&Math.abs(h.tilt)>=25){
+            action=angle<0?'left':'right'
+          }
         }
       }
-      if(h.upright||h.flat)t.history.push({...h,time:now})
+      if(h.raised||h.flat)t.history.push({...h,time:now})
     }
     if(action)reset(now+560)
     return action

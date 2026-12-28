@@ -1,9 +1,9 @@
-import {createRoomGestures,onHead,petStroke,roomHand} from './room-gestures.js?v=3ccc6a76fc58'
+import {createRoomGestures,onHead,petStroke,roomHand} from './room-gestures.js?v=98242fdd10b2'
 
 const order=['phone','chime','bb']
 
 export function createRoomControls(entry,wake){
-  const detect=createRoomGestures(follow)
+  const detect=createRoomGestures()
   const pointer=petStroke()
   const bb=document.querySelector('#bb-art')
   const awake=()=>bb.getAttribute('aria-pressed')==='true'
@@ -51,11 +51,12 @@ export function createRoomControls(entry,wake){
   function settle(to){
     if(!slide)return
     const start=performance.now(),from=progress
-    const duration=reduced.matches?0:Math.max(140,Math.abs(to-from)*390)
+    const duration=reduced.matches?0:Math.max(140,Math.abs(to-from)*440)
     function step(now){
       if(!slide||entry.active||document.body.dataset.panel){clearSlide();return}
       const t=duration?Math.min(1,(now-start)/duration):1
-      render(from+(to-from)*(1-(1-t)**3))
+      const ease=Math.abs(from)<.01?t*t*(3-2*t):1-(1-t)**3
+      render(from+(to-from)*ease)
       if(t<1){frame=requestAnimationFrame(step);return}
       const next=slide.next
       clearSlide()
@@ -63,11 +64,6 @@ export function createRoomControls(entry,wake){
       detect.reset(performance.now()+(to?520:120))
     }
     step(start)
-  }
-  function follow(x){
-    if(drag||frame)return
-    if(!x){settle(0);return}
-    render(x)
   }
   // Let the wheel, BB petting area and the player retain their own drags.
   stage.addEventListener('pointerdown',e=>{
