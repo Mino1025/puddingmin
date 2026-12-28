@@ -484,12 +484,9 @@ body[data-revealed]:not(.is-entry){--camera-bottom:20dvh}
  color:white;mix-blend-mode:exclusion;font:var(--home-type)/1 'Bootzy TM',sans-serif}
 #home-labels span{box-sizing:border-box;height:1em;padding-top:.1em;opacity:0}
 .is-entry #home-labels{display:flex}
-/* Centre the hand along the bottom, leaving room for the preview on narrow screens. */
-#home-gesture{bottom:var(--preview-bottom);left:50%;transform:translateX(-50%);
+#home-gesture{top:50%;left:50%;transform:translate(-50%,-50%);
   --hand-width:min(5.036dvh,clamp(32px,2.833vw,88px));
   width:var(--hand-width);height:auto;overflow:visible;fill:#fff7d6}
-body:has(#camera[aria-pressed=true]) #camera-frame:has(video.preview) ~ #home-gesture{
-  left:max(50%,calc(var(--home-side) + var(--preview-width) + 8px + var(--hand-width) / 2))}
 /* Keep the Illustrator outline's 17 anchors so the curled fingers unfold individually. */
 #home-gesture,.cue-palm{
   --open-hand:path("M51.54 32.66 C51.71 39.4 53.6 45.45 53.12 51.55 52.3 61.97 44.51 69.33 35.11 70.81 24.27 72.51 16.43 66.85 11.26 57.78 8.38 52.72 -7.69 31.67 7.02 31.33 7.02 31.33 -.08 11.54 -.08 11.54 -.68 9.86 1.13 6.84 2.57 6.42 4.68 5.82 7.87 6.7 8.75 9.01 11.53 16.38 13.73 23.39 17.45 30.94 21.04 24.52 8.05 .37 18.49 0 26.11 -.26 24.36 20.4 28.4 28.6 32.96 22.91 23.46 .85 33.11 .82 35.26 .82 37.59 2.45 37.78 5.35 37.78 5.35 39.23 27.07 39.23 27.07 39.28 27.83 41.97 28.48 42.29 28.14 42.29 28.14 45.32 13.12 45.32 13.12 45.79 10.81 48.82 9.2 50.75 9.75 58.16 11.85 51.28 22.59 51.54 32.66 Z");
@@ -504,14 +501,12 @@ body:has(#camera[aria-pressed=true]) #camera-frame:has(video.preview) ~ #home-ge
   .is-entry.exploring #home-gesture .folds{animation:unfold-fingers 3.32s ease-in-out infinite}
 }
 
-/* The unlock pose belongs above the work. Keep the downward sweep on the
-   first screen, so both guides scroll away with the art. */
+/* Keep the down gesture available without displaying its cue. */
 .work-cue,#down-guide{display:none;position:absolute;left:50%;opacity:.8}
 .work-cue{--cue-size:clamp(32px,min(8.8dvh,16vw),144px);--cue-width:var(--cue-size);
   top:13%;transform:translate(-50%,-50%);width:var(--cue-width);height:var(--cue-size)}
 body:is([data-revealed=phone],[data-revealed=chime]):not(.is-entry,.unlocked,[data-panel]) #unlock-hand,
-body[data-revealed=bb]:not(.is-entry,.unlocked,[data-panel]) #pet-bb,
-body[data-revealed]:not(.is-entry,[data-panel]) #down-guide{display:block}
+body[data-revealed=bb]:not(.is-entry,.unlocked,[data-panel]) #pet-bb{display:block}
 #down-guide{bottom:var(--preview-bottom);transform:translateX(-50%);
   height:clamp(34px,min(11.5dvh,17vw),164px);width:auto;pointer-events:none;color:#a99975}
 @media(max-aspect-ratio:1/1){
@@ -676,7 +671,7 @@ body #unlock-hand .crease{fill:none;stroke:#faf6e4;stroke-width:1.7}
 .side-guide svg{display:block;width:100%;overflow:visible}
 .side-guide[data-direction=right]{left:var(--home-side)}
 .side-guide[data-direction=left]{right:var(--home-side);scale:-1 1}
-.has-scenes[data-revealed]:not(.is-entry,[data-panel]) .side-guide{display:block}
+.has-scenes.has-unlocked-work[data-revealed]:not(.is-entry,[data-panel]) .side-guide{display:block}
 .side-guide:hover{color:#736448}
 .side-guide .cue-palm{fill:currentColor}
 @keyframes sweep-hand{0%,18%,100%{translate:12.5px 0}58%,72%{translate:-12.5px 0}}
@@ -749,6 +744,6 @@ body[data-panel=contact] #room-stage{visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=575b035b46ac"></script>
+<script type="module" src="app.js?v=fbe6beeaa781"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>

@@ -92,6 +92,7 @@ function setProject(open,calling=false){
   if(room==='phone')receiver.set(calling,!open)
   if(unlocked===open)return
   unlocked=open
+  if(open)document.body.classList.add('has-unlocked-work')
   document.body.classList.toggle('unlocked',open)
   subjects[room].setAttribute('aria-pressed',String(open))
   subjects[room].setAttribute('aria-label',open?(room==='bb'?'收起 Baoboo 视频':'收起展览现场照片'):labels[room])
