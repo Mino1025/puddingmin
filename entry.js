@@ -7,11 +7,11 @@ const threshold=Math.log(1.85)
 const duration=2060
 const travelCurve=t=>t*(.5+1.5*t-t*t)
 
-export function createEntry(start,change,initialRoom){
+export function createEntry(start,change){
   const scene=document.querySelector('#entry'),art=scene.querySelector('#keyhole')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let active=start,travel=null,previous=1,pinch=0,drag,moved=false,wheelDirection=0
-  let destination=initialRoom||'phone',distance=0,p=0,mx=0,my=0,lookX=0,lookY=0,hand=false
+  let destination='phone',distance=0,p=0,mx=0,my=0,lookX=0,lookY=0,hand=false
   let frame=0,last=0,spanStart=0
   let originX=0,originY=0
   document.body.classList.toggle('is-entry',active)
@@ -138,14 +138,14 @@ export function createEntry(start,change,initialRoom){
     schedule()
   }
   function enter(next='phone'){
-    if(active&&!travel)fly(1,next)
+    if(exploring&&active&&!travel)fly(1,next)
   }
   function returnHome(){
     if(active||travel||!document.body.classList.contains('has-scenes'))return
     fly(0,destination)
   }
   function zoom(step,next='phone'){
-    if(!active||travel||!step||!Number.isFinite(step))return
+    if(!exploring||!active||travel||!step||!Number.isFinite(step))return
     if(!distance&&step>0){
       destination=next
       camera.aim(next)
@@ -197,7 +197,7 @@ export function createEntry(start,change,initialRoom){
     if(span(e.touches)<spanStart*.78)returnHome()
   },{passive:false})
   window.addEventListener('wheel',event=>{
-    if(event.ctrlKey)return
+    if(!exploring||event.ctrlKey)return
     if(travel){event.preventDefault();return}
     // Only the castle uses wheel zoom. Rooms keep native vertical scrolling.
     if(!active||!event.deltaY)return
@@ -211,12 +211,12 @@ export function createEntry(start,change,initialRoom){
   },{passive:false})
 
   scene.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||travel)return
+    if(!exploring||!e.isPrimary||travel)return
     moved=false
     if(e.pointerType!=='mouse')drag={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.clientY,next:target(e.target)}
   })
   scene.addEventListener('pointermove',e=>{
-    if(travel||!e.isPrimary)return
+    if(!exploring||travel||!e.isPrimary)return
     if(e.pointerType==='mouse')look(2*e.clientX/innerWidth-1,2*e.clientY/innerHeight-1)
     else if(drag?.id===e.pointerId&&!pinch){
       if(!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return
@@ -233,7 +233,7 @@ export function createEntry(start,change,initialRoom){
   scene.addEventListener('pointercancel',release)
   document.documentElement.addEventListener('pointerleave',()=>{if(!hand)look(0,0)})
   function trackPinch({touches}){
-    if(touches.length!==2){pinch=0;return}
+    if(!exploring||touches.length!==2){pinch=0;return}
     const [a,b]=touches
     const span=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
     moved=true
@@ -260,10 +260,11 @@ export function createEntry(start,change,initialRoom){
     explore,returnHome,track,
     get covered(){return selected()==='phone'&&snow.covered},
     get active(){return active},
+    get exploring(){return exploring},
     get travelling(){return !!travel},
     advance(amount){zoom(amount*threshold,selected())},
     sweep(from,to,speed){if(active&&!travel)snow.sweep(from,to,speed)},
-    visit(destination){if(!travel)show(false,destination)},
+    visit(destination){if(exploring&&!travel)show(false,destination)},
     releaseHand(){previous=1;releaseHand()},
     update(scale){
       zoom(Math.log(scale/previous),selected())

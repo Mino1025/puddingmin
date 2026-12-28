@@ -4,7 +4,7 @@ import {createCallGuide,phoneOffset} from './call-guide.js?v=7c3e911c3d89'
 import {createReceiver} from './receiver.js?v=c7bb5d4bfacf'
 import {mountAperture,createBaoboo} from './work-art.js?v=d76389d5ec52'
 import {createFilm} from './bb-film.js?v=65912571f567'
-import {createEntry} from './entry.js?v=87eab77f2820'
+import {createEntry} from './entry.js?v=249430d47a36'
 import {createRoomControls} from './room-controls.js?v=4e187d2aa0cd'
 import {createWindChime} from './wind-chime.js?v=53b0469c7c21'
 const params=new URLSearchParams(location.search)
@@ -13,9 +13,9 @@ const page=document.querySelector('main')
 page.hidden=capture
 document.body.classList.toggle('capture',capture)
 const gestures=true
-let chimeActive=gestures && params.get('scene')==='chime'
-let bbActive=gestures && params.get('scene')==='bb'
-const startHome=gestures && !chimeActive && !bbActive && params.get('scene')!=='phone'
+// A shared scene link is a destination for Start, never an automatic entry.
+const startHome=gestures
+let chimeActive=false,bbActive=false
 const inPhone=()=>gestures&&!entry.active&&!chimeActive&&!bbActive
 document.body.classList.toggle('has-scenes',gestures)
 const paper=document.querySelector('#room-paper')
@@ -74,7 +74,21 @@ async function loadStartButton(){
   // Import the native stroke as well as the twelve outlined letters.
   button.append(document.importNode(svg,true))
 }
-loadStartButton().catch(console.warn)
+// Keep the first paint independent of camera permissions and work-page media.
+async function prepareHome(){
+  if(!gestures)return loadStartButton().catch(console.warn)
+  const sky=new Image()
+  const css=getComputedStyle(document.getElementById('entry-paper')).backgroundImage
+  sky.src=css.slice(5,-2)
+  const layers=[sky,...document.querySelectorAll('#tower-source,#tower-foot,#entry-frame img')]
+  await Promise.all([
+    loadStartButton(),...layers.map(image=>image.decode()),
+    document.fonts.load('22px "Bootzy TM"').catch(console.warn),
+    splash.querySelector('img').decode().catch(console.warn),
+    waveReady,window.homeBirdReady
+  ])
+}
+const homeReady=prepareHome()
 
 const idleHint=Array.from(msg.childNodes)
 const homeHint=[document.createTextNode('对准一扇门放大 · 红门电话 · 黄门风铃 · 橙门 BB')]
@@ -135,7 +149,7 @@ const entry=createEntry(startHome,(home,destination)=>{
     contactAfterReturn=false
     navigate('contact')
   }
-},chimeActive?'chime':bbActive?'bb':'phone')
+})
 const roomControls=createRoomControls(entry,()=>setProject(true))
 
 // Navigation stays independent of the camera and shares the room transitions.
@@ -202,7 +216,7 @@ async function flyLetter(){
   }
 }
 async function navigate(name){
-  if(leavingContact)return
+  if(!entry.exploring||leavingContact)return
   if(document.body.dataset.panel==='contact'&&name!=='contact'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     leavingContact=true
     try{await flyLetter()}catch(error){
@@ -272,9 +286,18 @@ window.addEventListener('keydown',e=>{
     roomControls.act(e.key==='ArrowLeft'?'right':'left')
   }
 },true)
-if(gestures){
-  markPage(entry.active?'home':'works')
-  if(['about','contact'].includes(params.get('scene')))queueMicrotask(()=>navigate(params.get('scene')))
+if(gestures)markPage('home')
+else document.querySelector('#room-stage').inert=false
+
+// Only the first Start unlocks interaction. A camera retry keeps the current page.
+function startExploring(){
+  if(!gestures||entry.exploring)return
+  entry.explore()
+  for(const el of document.querySelectorAll('#keyhole,#room-stage,#home-labels'))el.inert=false
+  const scene=params.get('scene')
+  if(Object.hasOwn(subjects,scene))entry.visit(scene)
+  else if(scene==='about'||scene==='contact')navigate(scene)
+  if(scene==='phone'&&params.get('demo')==='1')previewPhone()
 }
 
 if(gestures)msg.replaceChildren(...currentHint())
@@ -461,7 +484,7 @@ cameraView.onclick=()=>{if(stream)stop()}
 button.onclick=async()=>{
   if(stream)return stop()
   button.disabled=true
-  if(gestures)entry.explore()
+  startExploring()
   msg.removeAttribute('role')
   msg.textContent='正在启动手部识别…'
   try{
@@ -493,10 +516,30 @@ button.onclick=async()=>{
     console.error(e)
   }finally{button.disabled=false}
 }
+homeReady.then(async()=>{
+  clearTimeout(slowLoad)
+  delete document.body.dataset.loading
+  document.dispatchEvent(new Event('home-ready'))
+  button.inert=true
+  button.disabled=false
+  if(gestures&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    splash.querySelector('div').animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'})
+    const fade=splash.animate([{opacity:1},{opacity:0}],{
+      delay:90,duration:720,easing:'ease-in-out',fill:'forwards'
+    })
+    await fade.finished.catch(()=>{})
+  }
+  splash.remove()
+  button.inert=false
+}).catch(error=>{
+  clearTimeout(slowLoad)
+  console.warn('Home loading failed',error)
+  offerRetry()
+})
 window.onpagehide=stop
 window.addEventListener('resize',()=>{if(!stream)draw()})
 draw()
-if(inPhone() && params.get('demo')==='1'){
+async function previewPhone(){
   await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})))
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(inPhone())setProject(true)}))
 }

@@ -15,7 +15,7 @@
 <link rel="modulepreload" href="snow.js?v=101e427e0f3a">
 <link rel="modulepreload" href="towers.js?v=a6e507ef2220">
 <link rel="modulepreload" href="entrance-camera.js?v=2d6f8eeefb57">
-<link rel="modulepreload" href="entry.js?v=87eab77f2820">
+<link rel="modulepreload" href="entry.js?v=249430d47a36">
 <link rel="modulepreload" href="finger-roll.js?v=0ff4ac97670e">
 <link rel="modulepreload" href="room-gestures.js?v=98242fdd10b2">
 <link rel="modulepreload" href="room-controls.js?v=4e187d2aa0cd">
@@ -30,6 +30,28 @@ body{margin:0;overflow:hidden;background:var(--paper);
   height:100vh;height:100dvh;font:14px Arial,"Microsoft YaHei",sans-serif;color:var(--ink)}
 canvas,main{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 body>canvas{z-index:3}
+
+#home-loading{position:fixed;inset:0;z-index:100;display:grid;place-items:center;
+  background:#becbe2;color:#fff7d6;text-align:center;
+  font:600 18px/1.25 Arial,sans-serif;letter-spacing:-.05em;touch-action:none}
+#home-loading>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#home-loading>div{position:relative}
+.load-wave{display:flex;justify-content:center;gap:.075em;font-size:clamp(36px,min(3.95vw,7.3dvh),96px)}
+.load-wave i{position:relative;width:1em;height:1em}
+.load-wave i::before{content:"";position:absolute;inset:-35.714%;
+  background:url('load-five.webp') calc(var(--i) * 25%) center / 500% 100% no-repeat}
+#home-loading span{display:none}
+#home-loading.failed span{display:block;color:#514f70}
+#home-loading.failed .load-wave{display:none}
+#home-loading.failed button{color:#514f70}
+#home-loading button{display:none;margin:14px auto 0;padding:8px 16px;border:1px solid;font-size:15px}
+#home-loading.failed button{display:block}
+body[data-loading] #frame-layer,body[data-loading] footer{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .load-wave i{animation:load-wave 1.45s ease-in-out calc((var(--i) - 5) * .17s) infinite}
+  @keyframes load-wave{0%,100%{transform:translateY(-27%)}50%{transform:translateY(27%)}}
+
+}
 
 /* Give the white discs a little separation from the two ivory sheets. */
 body.has-scenes:not(.is-entry)>canvas{filter:drop-shadow(0 1px .38vh rgb(78 64 54 / 22%))}
@@ -141,11 +163,21 @@ body[data-revealed]:not(.is-entry) .work-photo{pointer-events:auto}
    the caption baseline, fits inside it. The poster uses the same crop. */
 #bb-art .work-media{background:#fbfbd6}
 #bb-art .work-media>*{inset:1.94444%;width:96.11112%;height:96.11112%;object-fit:contain}
+/* Feather only the inline movie perimeter, leaving the captions in focus. */
+#bb-art[aria-pressed=true]{
+  --film-edge:transparent 2%,#0002 2.8%,#000d 4.8%,#000 6%,#000 94%,#000d 95.2%,#0002 97.2%,transparent 98%;
+  mask-image:linear-gradient(to right,var(--film-edge)),linear-gradient(to bottom,var(--film-edge));
+  mask-composite:intersect}
+#bb-art[aria-pressed=true] .bb-line{stroke:none}
 #bb-film:fullscreen{inset:0;width:100%;height:100%;background:black;pointer-events:auto}
 #bb-controls{display:none;position:absolute;left:50%;translate:-50% 0;top:calc(50% + 302 * var(--u));
   width:calc(1038 * var(--u));height:clamp(26px,4dvh,50px);gap:clamp(5px,.52vw,12px);
   align-items:center;pointer-events:auto;font:clamp(11px,1.5dvh,18px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
-body[data-revealed=bb]:not(.is-entry) #bb-art[aria-pressed=true] + #bb-controls{display:flex}
+body[data-revealed=bb]:not(.is-entry) #bb-art[aria-pressed=true] + #bb-controls{
+  display:flex;opacity:0;pointer-events:none;transition:opacity .14s ease}
+body[data-revealed=bb]:not(.is-entry) #bb-art[aria-pressed=true]:hover + #bb-controls,
+body[data-revealed=bb]:not(.is-entry) #bb-art[aria-pressed=true] + #bb-controls:is(:hover,:has(:focus-visible),:has(:active)){
+  opacity:1;pointer-events:auto}
 #bb-controls button{display:grid;place-items:center;aspect-ratio:1;height:100%;flex:none}
 #bb-controls button:hover{color:#a25826}
 #bb-controls :focus-visible{outline:1px dashed currentColor;outline-offset:1px}
@@ -195,9 +227,35 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
   #roll-guide circle{animation:none;transition:none}
 }
 </style>
-<body class="is-entry">
+<body class="is-entry" data-loading>
+<div id="home-loading" role="status">
+  <img src="loading-bg.webp" alt="" fetchpriority="high" draggable="false">
+  <div>
+    <div class="load-wave" role="img" aria-label="Loading">
+      <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i>
+    </div>
+    <span></span>
+    <button type="button" onclick="location.reload()">重新加载</button>
+  </div>
+</div>
+<script>
+  // Keep retry available even when a module or its dependencies fail to load.
+  const splash=document.getElementById('home-loading')
+  const waveSheet=new Image()
+  waveSheet.src=getComputedStyle(splash.querySelector('i'),'::before').backgroundImage.slice(5,-2)
+  const waveReady=waveSheet.decode().then(()=>{
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      return new Promise(resolve=>setTimeout(resolve,1050))
+    }
+  }).catch(()=>{})
+  function offerRetry(){
+    splash.classList.add('failed')
+    splash.querySelector('span').textContent='加载遇到问题'
+  }
+  const slowLoad=setTimeout(offerRetry,20000)
+</script>
 <img id="room-paper" src="worksbg.webp" fetchpriority="low" alt="" hidden>
-<div id="room-stage">
+<div id="room-stage" inert>
 <main><div class="phone-art">
   <article id="project" class="work-layout" lang="en" aria-labelledby="project-title">
     <h1 id="project-title">POR UNA CABEZA<br>(01)</h1>
@@ -367,7 +425,7 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
 <section id="entry" aria-label="首页">
   <div id="entry-paper"></div>
   <canvas id="tower-surface" aria-hidden="true"></canvas>
-  <div id="keyhole">
+  <div id="keyhole" inert>
     <img id="tower-source" src="castle-scene.png" alt="" draggable="false">
     <img id="tower-foot" src="castle-foot.png" alt="" hidden>
     <button type="button" data-gate="phone" aria-label="放大红色门进入电话页"></button>
@@ -388,7 +446,7 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
     <svg id="preview-tips" viewBox="0 0 307.333 157.766" aria-hidden="true"></svg>
   </button>
 </div>
-<nav id="home-labels" aria-label="Navigation"><span><button type="button" data-page="home">Home</button></span><span><button type="button" data-page="works">Works</button></span><span><button type="button" data-page="about">About</button></span><span><button type="button" data-page="contact">Contact</button></span></nav>
+<nav id="home-labels" inert aria-label="Navigation"><span><button type="button" data-page="home">Home</button></span><span><button type="button" data-page="works">Works</button></span><span><button type="button" data-page="about">About</button></span><span><button type="button" data-page="contact">Contact</button></span></nav>
 <button class="side-guide" type="button" data-direction="right" aria-label="上一件作品" title="手掌竖起，指尖向右转约 30°">
   <svg viewBox="0 0 112 78" aria-hidden="true">
     <g transform="translate(32 5) scale(.9)"><path class="cue-palm"/></g>
@@ -403,31 +461,10 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
 <section id="contact-page" aria-label="Contact">
   <button id="letter" type="button" aria-label="重播打开信封的动画">
     <div class="mail-body">
-      <div class="vellum back"></div>
-      <div class="hinge">
-        <svg class="flap" viewBox="0 0 660 315" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="fold" x2="0" y2="1">
-              <stop stop-color="#f4f1f2" stop-opacity=".85"/><stop offset="1" stop-color="#e2dfe1" stop-opacity=".69"/>
-            </linearGradient>
-            <path id="lid" d="M1 314Q2 285 28 261L298 18Q330 -10 362 18L632 261Q658 285 659 314Z"/>
-          </defs>
-          <use href="#lid" fill="url(#fold)" stroke="#fff" stroke-opacity=".76" stroke-width="2"/>
-        </svg>
-      </div>
+      <div class="back"></div>
+      <div class="hinge"><div class="flap"></div></div>
       <div class="stationery"></div>
-      <svg class="pocket" viewBox="0 0 660 464" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="paper-side" x2=".9" y2=".6"><stop stop-color="#fcfbfd" stop-opacity=".74"/><stop offset="1" stop-color="#d7d3d6" stop-opacity=".64"/></linearGradient>
-          <path id="wing" d="M1 1Q36 3 62 28L250 205Q268 231 240 260L49 445Q33 461 1 463Z"/>
-          <path id="basefold" d="M1 463Q4 423 30 396L204 222Q221 204 248 204H412Q439 204 456 222L630 396Q656 423 659 463Z"/>
-        </defs>
-        <g fill="url(#paper-side)" stroke="#fff" stroke-opacity=".88" stroke-width="1.8">
-          <use href="#wing"/><use href="#wing" transform="translate(660 0) scale(-1 1)"/>
-          <use href="#basefold" fill="url(#fold)"/>
-        </g>
-        <path d="M1 1H659" stroke="white" stroke-opacity=".8" stroke-width="3"/>
-      </svg>
+      <div class="pocket"></div>
     </div>
   </button>
 </section>
@@ -438,7 +475,7 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
 </svg>
 <img id="finger-art" src="fingertips.png" alt="" hidden>
 <canvas aria-label="puddingmin 指尖字母"></canvas>
-<footer><p></p><button type="button" id="camera" aria-pressed="false"><span>start explore</span></button></footer>
+<footer><p></p><button type="button" id="camera" disabled aria-pressed="false"><span>start explore</span></button></footer>
 <style>
 /* website.ai, artboard 6. Fold the 313.333 × 196 frame down to its 35.234 px
    bar. The 3 px inset and the video crop stay fixed during the transition. */
@@ -660,9 +697,7 @@ body #room-stage .work-layout h2{right:var(--home-side)}
 #telephone .work-media>*{left:6%;top:-1%;width:99%;height:99%}
 
 #bb-controls{top:auto;bottom:calc(50% - 284 * var(--u));z-index:2;width:calc(1026 * var(--u));
-  padding:0 .4em;box-sizing:border-box;color:#fff;background:linear-gradient(transparent,#231b14b8);text-shadow:0 1px 3px #342a20}
-#bb-controls button:hover{color:#fff4bd}
-#bb-seek::-webkit-slider-runnable-track{background:linear-gradient(to right,currentColor var(--played,0%),#ffffff65 0)}
+  padding:0 .4em;box-sizing:border-box;color:#6d624d;background:transparent}
 /* Filled silhouettes, with a warm value that reads against the paper. */
 body #unlock-hand,body .cue-palm{fill:#a99975;stroke:none}
 body #unlock-hand .crease{fill:none;stroke:#faf6e4;stroke-width:1.7}
@@ -702,13 +737,18 @@ body[data-panel] :is(#camera-frame,#home-gesture,#camera,body>canvas){visibility
 #about-page{font:clamp(42px,9vw,160px)/1 'Bootzy TM',sans-serif;color:#6d624d}
 #contact-page{overflow:clip;background:transparent}
 body[data-panel=contact] #room-stage{visibility:hidden}
-#letter{width:min(55vw,75dvh);aspect-ratio:660/464;position:relative}
+/* The fold in 1.png is at y=296 on an 800 x 724 preview. */
+#letter{width:min(55vw,75dvh);aspect-ratio:800/428;position:relative}
 @media(max-aspect-ratio:1/1){#letter{width:80vw}}
 .mail-body,.back,.pocket,.hinge,.flap,.stationery{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.back{background:linear-gradient(145deg,#e4e1e0a6,#f6f4f4dd);box-shadow:0 1.4em 3em #71553523,0 2px 5px #674e3726}
-.stationery{inset:3%;width:94%;height:94%;background:white;box-shadow:0 6px 20px #72583622}
-.flap{top:auto;bottom:100%;height:68%;transform-origin:50% 100%}
+.back,.pocket,.flap{background-image:url(contact-envelope.webp);background-repeat:no-repeat}
+.back,.pocket{background-position:center bottom;background-size:100% 169.15888%}
+.back{clip-path:polygon(1.7% 0,98.3% 0,93% 5%,72% 45%,69.5% 54%,30.5% 54%,28% 45%,7% 5%)}
+.pocket{clip-path:polygon(0 0,1.8% 0,6% 3.6%,8% 6.2%,28.5% 47%,30.5% 53.6%,69.5% 53.6%,71.5% 47%,92% 6.2%,94% 3.6%,98.2% 0,100% 0,100% 100%,0 100%)}
+.stationery{inset:3% 4%;width:92%;height:90%;background:white;box-shadow:0 6px 20px #72583622}
+.flap{top:auto;bottom:99.9%;height:69.15888%;transform-origin:50% 100%;
+  background-position:center top;background-size:100% 244.59459%}
 /* Travel and rotation overlap. The letter and the envelope then separate
    in the same coordinate system, so the letter never counter-animates. */
 #letter.opening{animation:mail-enter 1.12s cubic-bezier(.16,.54,.32,1) both}
@@ -720,7 +760,7 @@ body[data-panel=contact] #room-stage{visibility:hidden}
 .departing .stationery{background:transparent;box-shadow:none;filter:drop-shadow(0 5px 9px #7258361f)}
 .paper-face,.paper-reverse{position:absolute;inset:0;transform-origin:0 0}
 .paper-face{background:white}
-.paper-reverse{background:linear-gradient(135deg,#e6ecff,#a5bff2 78%,#99b4eb)}
+.paper-reverse{background:white}
 .opening .stationery{animation:mail-drift 3.06s 1.24s both}
 @keyframes mail-enter{
   from{transform:translate3d(calc(50vw + 65%),0,0)}
@@ -732,7 +772,7 @@ body[data-panel=contact] #room-stage{visibility:hidden}
   100%{transform:rotate(-1.25deg)}
 }
 @keyframes mail-unfold{
-  from{transform:perspective(1400px) rotateX(-180deg)}
+  from{transform:perspective(1400px) rotateX(-180deg) scaleY(1.33)}
   to{transform:perspective(1400px) rotateX(0deg)}
 }
 /* Swap depth only at the instant the flap is edge-on. */
@@ -751,6 +791,6 @@ body[data-panel=contact] #room-stage{visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=d61231c4ae54"></script>
-<script src="bird-overlay.js?v=c64b68c2701b"></script>
+<script type="module" src="app.js?v=593c524411ae"></script>
+<script src="bird-overlay.js?v=bfe606c49afd"></script>
 </html>

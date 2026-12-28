@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", async () => {
+window.homeBirdReady = (async () => {
   const stage = document.getElementById("keyhole");
   if (!stage) return;
 
@@ -121,5 +121,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   stage.prepend(toes);
   stage.appendChild(canvas);
-  requestAnimationFrame(play);
-});
+  document.addEventListener("home-ready", () => requestAnimationFrame(play), {once:true});
+})();
