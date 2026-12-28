@@ -66,7 +66,13 @@ export function createFilm(button,source){
   new MutationObserver(()=>{
     if(document.body.classList.contains('is-entry'))pause()
   }).observe(document.body,{attributes:true,attributeFilter:['class']})
+  // Keep the moving outline dark while play() is pending, including retries.
+  const outline=button.querySelector('.bb-line')
+  film.addEventListener('playing',()=>{
+    if(film.isConnected&&!film.paused)outline.style.removeProperty('stroke')
+  })
   function set(open){
+    outline.style.stroke=open?'currentColor':''
     if(!open){
       pause()
       film.remove()

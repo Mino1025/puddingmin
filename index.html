@@ -10,7 +10,7 @@
 <link rel="modulepreload" href="receiver.js?v=c7bb5d4bfacf">
 <link rel="modulepreload" href="work-shapes.js?v=2169f5f8d1c1">
 <link rel="modulepreload" href="work-art.js?v=d76389d5ec52">
-<link rel="modulepreload" href="bb-film.js?v=af489286c757">
+<link rel="modulepreload" href="bb-film.js?v=65912571f567">
 <link rel="modulepreload" href="frame.js?v=bd387435b0f0">
 <link rel="modulepreload" href="snow.js?v=101e427e0f3a">
 <link rel="modulepreload" href="towers.js?v=a6e507ef2220">
@@ -132,7 +132,10 @@ body[data-revealed]:not(.is-entry) .work-photo{pointer-events:auto}
 #bb-art[aria-pressed=false]:active{cursor:grabbing}
 /* The guide and BB's mask share the coordinates of artboard 10. */
 #bb-guide{z-index:1;pointer-events:none;user-select:none;color:#6d624d}
-#bb-guide circle{fill:#faf7e9;fill-opacity:.96}
+/* Match the outlined Bootzy lettering in phone-guide.svg. */
+#bb-guide,#chime-sound{
+  fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;
+  font:58px 'Bootzy TM',sans-serif;text-anchor:middle;text-rendering:geometricPrecision}
 #bb-art[aria-pressed=true] #bb-guide{visibility:hidden}
 /* Match the feathered 1038 × 585 window. The entire 16:9 film, including
    the caption baseline, fits inside it. The poster uses the same crop. */
@@ -161,9 +164,7 @@ body[data-revealed=bb]:not(.is-entry) #bb-art[aria-pressed=true] + #bb-controls{
   aspect-ratio:1;border-radius:50%;cursor:grab;touch-action:none}
 #wind-wheel:active{cursor:grabbing}
 #chime-sound{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(800 * var(--u));
-  pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.4;
-  font:700 50px Arial,sans-serif;text-anchor:middle;transition:opacity .25s}
-#chime-sound text{stroke-width:2;stroke-linejoin:round}
+  pointer-events:none;transition:opacity .25s}
 #chime-art[aria-pressed=true] ~ #chime-sound,
 body:has(#camera[aria-pressed=true]) #chime-sound{opacity:0}
 #wind-wheel:focus-visible{outline:1px dashed currentColor;outline-offset:2px}
@@ -238,14 +239,18 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
       <span class="work-media">
         <img src="baoboo-poster.webp" width="1920" height="1080" draggable="false" alt="Baoboo 动画角色">
       </span>
-      <svg id="bb-guide" viewBox="420 236.25 1080 607.5" aria-hidden="true" focusable="false"
-           fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"
-           font-family="Bootzy TM, sans-serif" font-size="54" text-anchor="middle" text-rendering="geometricPrecision">
-        <g transform="translate(738.6 419.1)"><circle r="39.8"/><text y="12.8">s</text></g>
-        <g transform="translate(867.5 375.7)"><circle r="39.8"/><text y="13">w</text></g>
-        <g transform="translate(1009.7 356.2)"><circle r="39.8"/><text y="12.7">e</text></g>
-        <g transform="translate(1098.3 373.3)"><circle r="39.8"/><text y="12.7">e</text></g>
-        <g transform="translate(1181.8 420.8)"><circle r="39.8"/><text y="16.3">t</text></g>
+      <svg id="bb-guide" viewBox="420 236.25 1080 607.5" aria-hidden="true" focusable="false">
+        <!-- PHONE uses a 2-unit outside stroke. Mask the inner half to leave the paper and art visible. -->
+        <mask id="bb-guide-1-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#bb-guide-1" fill="black"/></mask>
+        <mask id="bb-guide-2-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#bb-guide-2" fill="black"/></mask>
+        <mask id="bb-guide-3-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#bb-guide-3" fill="black"/></mask>
+        <mask id="bb-guide-4-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#bb-guide-4" fill="black"/></mask>
+        <mask id="bb-guide-5-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#bb-guide-5" fill="black"/></mask>
+        <g transform="translate(738.6 419.1)" mask="url(#bb-guide-1-cut)" stroke-width="4"><circle r="39.8" stroke-width="2"/><text id="bb-guide-1" y="13.8">s</text></g>
+        <g transform="translate(867.5 375.7)" mask="url(#bb-guide-2-cut)" stroke-width="4"><circle r="39.8" stroke-width="2"/><text id="bb-guide-2" y="13.9">w</text></g>
+        <g transform="translate(1009.7 356.2)" mask="url(#bb-guide-3-cut)" stroke-width="4"><circle r="39.8" stroke-width="2"/><text id="bb-guide-3" y="13.6">e</text></g>
+        <g transform="translate(1098.3 373.3)" mask="url(#bb-guide-4-cut)" stroke-width="4"><circle r="39.8" stroke-width="2"/><text id="bb-guide-4" y="13.6">e</text></g>
+        <g transform="translate(1181.8 420.8)" mask="url(#bb-guide-5-cut)" stroke-width="4"><circle r="39.8" stroke-width="2"/><text id="bb-guide-5" y="17.5">t</text></g>
       </svg>
     </button>
     <div id="bb-controls" role="group" lang="zh-CN" aria-label="Baoboo 视频控制">
@@ -285,11 +290,17 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
       </span>
     </button>
     <svg id="chime-sound" viewBox="-400 -340 800 680" aria-hidden="true">
-      <g transform="translate(-323 151)"><circle r="40"/><text y="13">s</text></g>
-      <g transform="translate(-224 -193)"><circle r="40"/><text y="13">o</text></g>
-      <g transform="translate(-73 -278)"><circle r="40"/><text y="13">u</text></g>
-      <g transform="translate(98 -266)"><circle r="40"/><text y="13">n</text></g>
-      <g transform="translate(222 -166)"><circle r="40"/><text y="18">d</text></g>
+      <!-- PHONE uses a 2-unit outside stroke. Mask the inner half to leave the paper and art visible. -->
+      <mask id="chime-sound-1-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#chime-sound-1" fill="black"/></mask>
+      <mask id="chime-sound-2-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#chime-sound-2" fill="black"/></mask>
+      <mask id="chime-sound-3-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#chime-sound-3" fill="black"/></mask>
+      <mask id="chime-sound-4-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#chime-sound-4" fill="black"/></mask>
+      <mask id="chime-sound-5-cut" stroke="none"><rect x="-45" y="-45" width="90" height="90" fill="white"/><use href="#chime-sound-5" fill="black"/></mask>
+      <g transform="translate(-323 151)" mask="url(#chime-sound-1-cut)" stroke-width="4"><circle r="40" stroke-width="2"/><text id="chime-sound-1" y="13.8">s</text></g>
+      <g transform="translate(-224 -193)" mask="url(#chime-sound-2-cut)" stroke-width="4"><circle r="40" stroke-width="2"/><text id="chime-sound-2" y="13.6">o</text></g>
+      <g transform="translate(-73 -278)" mask="url(#chime-sound-3-cut)" stroke-width="4"><circle r="40" stroke-width="2"/><text id="chime-sound-3" y="13.5">u</text></g>
+      <g transform="translate(98 -266)" mask="url(#chime-sound-4-cut)" stroke-width="4"><circle r="40" stroke-width="2"/><text id="chime-sound-4" y="14.1">n</text></g>
+      <g transform="translate(222 -166)" mask="url(#chime-sound-5-cut)" stroke-width="4"><circle r="40" stroke-width="2"/><text id="chime-sound-5" x="1.74" y="18.4">d</text></g>
     </svg>
     <div id="wind-wheel" tabindex="0" role="slider" lang="zh-CN" aria-label="风铃旋转角度，转动四分之一圈展开照片，空格切换声音" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" title="拖动旋转，轻点展开照片，空格开启风铃声"></div>
   </article>
@@ -339,12 +350,15 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
 </svg>
 <button id="pet-bb" class="work-cue" type="button" aria-label="手掌放平，在 BB 头顶来回抚摸，唤醒 BB" title="放平手掌，在 BB 头顶来回抚摸">
   <svg viewBox="0 0 210 100" aria-hidden="true">
-    <path class="caress" d="M41 83 Q74 62 105 80 Q136 62 169 83"/>
     <g class="caressing">
-      <path class="cue-palm" transform="rotate(-78) scale(.68 1) translate(-27 -35)"/>
+      <path class="cue-palm" transform="rotate(-80) scale(1.06) translate(-27 -35.5)"/>
     </g>
   </svg>
 </button>
+<svg id="down-guide" viewBox="0 0 80 132" role="img" aria-label="张开手掌向下滑动，向下浏览作品">
+  <g class="sweep-down"><path class="cue-palm" transform="translate(13 4)"/></g>
+  <path class="down-chevron" d="M28 111 40 123 52 111" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
 </div>
 <!-- 各子页的后续作品放在对应容器内，按文档顺序向下排。空容器不占高度。 -->
 <div id="phone-content" class="room-content"></div>
@@ -377,14 +391,12 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
 <nav id="home-labels" aria-label="Navigation"><span><button type="button" data-page="home">Home</button></span><span><button type="button" data-page="works">Works</button></span><span><button type="button" data-page="about">About</button></span><span><button type="button" data-page="contact">Contact</button></span></nav>
 <button class="side-guide" type="button" data-direction="right" aria-label="上一件作品">
   <svg viewBox="0 0 112 78" aria-hidden="true">
-    <path d="M48 38H6m12-11L6 38l12 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <g transform="translate(49 5) scale(.9)"><path class="cue-palm"/></g>
+    <g transform="translate(32 5) scale(.9)"><path class="cue-palm"/></g>
   </svg>
 </button>
 <button class="side-guide" type="button" data-direction="left" aria-label="下一件作品">
   <svg viewBox="0 0 112 78" aria-hidden="true">
-    <path d="M48 38H6m12-11L6 38l12 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <g transform="translate(49 5) scale(.9)"><path class="cue-palm"/></g>
+    <g transform="translate(32 5) scale(.9)"><path class="cue-palm"/></g>
   </svg>
 </button>
 <section id="about-page" aria-label="About"><div>puddingmin</div></section>
@@ -492,24 +504,20 @@ body:has(#camera[aria-pressed=true]) #camera-frame:has(video.preview) ~ #home-ge
   .is-entry.exploring #home-gesture .folds{animation:unfold-fingers 3.32s ease-in-out infinite}
 }
 
-/* Only the current work's gesture appears, at the foot of its first screen. */
-.work-cue{--cue-size:clamp(38px,min(8.8dvh,16vw),144px);--cue-width:var(--cue-size);
-  display:none;position:absolute;left:50%;bottom:var(--preview-bottom);transform:translateX(-50%);
-  width:var(--cue-width);height:var(--cue-size);color:#936a5b;opacity:.8}
-/* On the telephone board, centre the cue above the narrow preview. */
-@media(max-width:570px){
-  body[data-revealed=phone]:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
-    bottom:calc(var(--camera-bottom,var(--preview-bottom)) + var(--preview-height) + 8px);
-    --cue-size:clamp(32px,min(8.8dvh,16vw),max(32px,calc(33dvh - var(--preview-bottom) - var(--preview-height) - 8px)));
-    transition:bottom var(--preview-motion)}
+/* The unlock pose belongs above the work. Keep the downward sweep on the
+   first screen, so both guides scroll away with the art. */
+.work-cue,#down-guide{display:none;position:absolute;left:50%;opacity:.8}
+.work-cue{--cue-size:clamp(32px,min(8.8dvh,16vw),144px);--cue-width:var(--cue-size);
+  top:13%;transform:translate(-50%,-50%);width:var(--cue-width);height:var(--cue-size)}
+body:is([data-revealed=phone],[data-revealed=chime]):not(.is-entry,.unlocked,[data-panel]) #unlock-hand,
+body[data-revealed=bb]:not(.is-entry,.unlocked,[data-panel]) #pet-bb,
+body[data-revealed]:not(.is-entry,[data-panel]) #down-guide{display:block}
+#down-guide{bottom:var(--preview-bottom);transform:translateX(-50%);
+  height:clamp(34px,min(11.5dvh,17vw),164px);width:auto;pointer-events:none;color:#a99975}
+@media(max-aspect-ratio:1/1){
+  .work-cue{top:19%;--cue-size:min(14vw,8dvh)}
+  #down-guide{bottom:16dvh}
 }
-@media(max-width:570px) and (max-height:550px){
-  body[data-revealed=phone]:has(#camera[aria-pressed=true]):has(#camera-frame video.preview) .work-cue{
-    bottom:var(--preview-bottom);left:max(50%,calc(var(--home-side) + var(--preview-width) + 8px + var(--cue-width) / 2))}
-}
-body[data-revealed=phone]:not(.is-entry,.unlocked):has(#camera[aria-pressed=true]) #unlock-hand,
-body[data-revealed=chime]:not(.is-entry,.unlocked) #unlock-hand,
-body[data-revealed=bb]:not(.is-entry,.unlocked) #pet-bb{display:block}
 #unlock-hand{pointer-events:none;overflow:visible;fill:#fff7d6;stroke:currentColor;
   stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 .is-chime #unlock-hand{color:#977634}
@@ -564,16 +572,25 @@ body[data-revealed=chime]:has(#roll-guide:not(.mirrored)) .demonstration{transfo
 #pet-bb:is(:hover,:focus-visible){opacity:1}
 #pet-bb:focus-visible{outline:1px dashed currentColor;outline-offset:3px}
 .cue-palm{d:var(--open-hand);fill:#fff7d6;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}
-.caress{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:2 6}
-.caressing{transform:translate(105px,47px)}
+.caressing{transform:translate(105px,50px)}
 @keyframes caress-bb{
-  0%,100%{transform:translate(53px,47px) rotate(-10deg)}
-  25%,75%{transform:translate(105px,55px)}
-  50%{transform:translate(157px,47px) rotate(10deg)}
+  0%,100%{transform:translate(58px,50px)}
+  50%{transform:translate(152px,50px)}
 }
+/* Fade before resetting so only the downward stroke is visible. */
+@keyframes swipe-down{
+  0%,16%{transform:translateY(0);opacity:1}
+  57%,68%{transform:translateY(26px);opacity:1}
+  81%{transform:translateY(26px);opacity:0}
+  82%,86%{transform:translateY(0);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes swipe-arrival{0%,24%,92%,100%{opacity:.5}56%,69%{opacity:1}}
 @keyframes hint-arrival{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
-  .work-cue{animation:hint-arrival .46s ease-out .48s backwards}
+  :is(.work-cue,#down-guide){animation:hint-arrival .46s ease-out .48s backwards}
+  #down-guide .sweep-down{animation:swipe-down 2.65s ease-in-out infinite}
+  #down-guide .down-chevron{animation:swipe-arrival 2.65s ease-in-out infinite}
   body[data-revealed=phone] .demonstration{animation:lift-hand 3.32s ease-in-out .48s infinite backwards}
   body[data-revealed=phone] .contour{animation:call-pose 3.32s ease-in-out .48s infinite backwards}
   body[data-revealed=phone] .demonstration :is(.ring,.middle,.index)>.crease{animation:call-creases 3.32s ease-in-out .48s infinite backwards}
@@ -599,9 +616,9 @@ body.has-scenes:not(.is-entry){height:auto;overflow:clip visible;overscroll-beha
 #room-stage [data-sliding]{visibility:visible;will-change:translate}
 #room-stage :is(#bb-page,#wind-chime)[data-sliding]{display:grid}
 #room-stage[data-moving] :is(.work-layout,#call-guide,#roll-guide),
-body[data-lateral] #room-stage :is(.work-layout,#call-guide,#roll-guide,.work-cue){
+body[data-lateral] #room-stage :is(.work-layout,#call-guide,#roll-guide,.work-cue,#down-guide){
   animation:none;opacity:1}
-#room-stage[data-moving] .work-cue{visibility:hidden}
+#room-stage[data-moving] :is(.work-cue,#down-guide){visibility:hidden}
 #room-stage[data-moving]{user-select:none;cursor:grabbing}
 #room-stage{position:relative;height:100vh;height:100dvh;overflow:clip}
 .has-scenes #room-stage :is(main,#bb-page,#wind-chime,#call-guide,#project){position:absolute}
@@ -627,8 +644,7 @@ body:not(.is-entry)[data-revealed=bb] #bb-content{display:flow-root}
   body:is(.is-bb,.is-chime):not(.is-entry){
     --camera-bottom:max(2dvh,env(safe-area-inset-bottom,0px));--preview-width:min(30vw,20dvh)}
   body:is(.is-bb,.is-chime):not(.is-entry) #camera-frame #camera-toggle{font-size:clamp(12px,3.7vw,20px)}
-  body:is(.is-bb,.is-chime) .work-cue{
-    --cue-size:min(13vw,8dvh);bottom:max(3.5dvh,env(safe-area-inset-bottom,0px));left:50%}
+
 }
 @media(prefers-reduced-motion:reduce){body{--preview-motion:0s}}
 </style>
@@ -636,6 +652,7 @@ body:not(.is-entry)[data-revealed=bb] #bb-content{display:flow-root}
 /* The same four labels sit on the frame and the paper. */
 .has-scenes #home-labels{display:flex;z-index:12}
 #home-labels button{pointer-events:auto;min-height:32px;transform:translateY(calc((1em - 32px)/2))}
+#home-labels button:not([aria-current="page"]){opacity:.6}
 #home-labels button[aria-current]{font-style:italic}
 body:is([data-panel=about],:not(.is-entry)) #home-labels{mix-blend-mode:normal;color:#191810}
 body:is([data-panel],:not(.is-entry)) #home-labels span{opacity:1!important}
@@ -654,8 +671,6 @@ body #room-stage .work-layout h2{right:var(--home-side)}
 /* Filled silhouettes, with a warm value that reads against the paper. */
 body #unlock-hand,body .cue-palm{fill:#a99975;stroke:none}
 body #unlock-hand .crease{fill:none;stroke:#faf6e4;stroke-width:1.7}
-body[data-revealed=phone]:not(.is-entry,.unlocked) #unlock-hand{display:block}
-body[data-revealed]:not(.is-entry) #room-stage .work-cue{left:50%;bottom:var(--preview-bottom)}
 .side-guide{display:none;position:fixed;top:50%;translate:0 -50%;z-index:4;
   width:clamp(46px,min(7vw,10dvh),120px);color:#a99975;min-height:44px}
 .side-guide svg{display:block;width:100%;overflow:visible}
@@ -664,7 +679,7 @@ body[data-revealed]:not(.is-entry) #room-stage .work-cue{left:50%;bottom:var(--p
 .has-scenes[data-revealed]:not(.is-entry,[data-panel]) .side-guide{display:block}
 .side-guide:hover{color:#736448}
 .side-guide .cue-palm{fill:currentColor}
-@keyframes sweep-hand{0%,18%,100%{translate:6px 0}58%,72%{translate:-19px 0}}
+@keyframes sweep-hand{0%,18%,100%{translate:12.5px 0}58%,72%{translate:-12.5px 0}}
 @media(prefers-reduced-motion:no-preference){.side-guide g{animation:sweep-hand 2.65s ease-in-out infinite}}
 body[data-revealed]:not(.is-entry) #camera-frame{bottom:19dvh;--preview-width:min(16vw,24dvh)}
 @media(max-aspect-ratio:1/1){
@@ -675,7 +690,6 @@ body[data-revealed]:not(.is-entry) #camera-frame{bottom:19dvh;--preview-width:mi
   .side-guide{width:10vw;min-width:36px}
   .side-guide[data-direction=right]{left:1vw}
   .side-guide[data-direction=left]{right:1vw}
-  body[data-revealed]:not(.is-entry) #room-stage .work-cue{bottom:16dvh}
   #bb-controls{height:26px;gap:2px}
   #bb-time{display:none}
 }
@@ -735,6 +749,6 @@ body[data-panel=contact] #room-stage{visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=36ca15e4f8b9"></script>
+<script type="module" src="app.js?v=575b035b46ac"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>
