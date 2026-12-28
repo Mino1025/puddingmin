@@ -162,6 +162,7 @@ body[data-revealed]:not(.is-entry) .work-photo{pointer-events:auto}
 /* Match the feathered 1038 × 585 window. The entire 16:9 film, including
    the caption baseline, fits inside it. The poster uses the same crop. */
 #bb-art .work-media{background:#fbfbd6}
+#bb-art .work-media>img{object-fit:cover;object-position:center 20%}
 #bb-art .work-media>*{inset:1.94444%;width:96.11112%;height:96.11112%;object-fit:contain}
 /* Feather only the inline movie perimeter, leaving the captions in focus. */
 #bb-art[aria-pressed=true]{
@@ -228,6 +229,8 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
 }
 </style>
 <body class="is-entry" data-loading>
+<audio id="home-snow" src="snow.wav" loop preload="auto"></audio>
+<audio id="phone-pickup" src="tele.wav" preload="auto"></audio>
 <div id="home-loading" role="status">
   <img src="loading-bg.webp" alt="" fetchpriority="high" draggable="false">
   <div>
@@ -295,7 +298,7 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
       animation workflows, and contributed to the interactive iOS prototype.</p>
     <button id="bb-art" class="work-photo" type="button" aria-pressed="false" aria-label="点击或来回抚摸 BB 的头顶，播放 Baoboo 介绍视频" lang="zh-CN">
       <span class="work-media">
-        <img src="baoboo-poster.webp" width="1920" height="1080" draggable="false" alt="Baoboo 动画角色">
+        <img src="baoboo-ar.webp" width="2160" height="1444" draggable="false" alt="Baoboo AR">
       </span>
       <svg id="bb-guide" viewBox="420 236.25 1080 607.5" aria-hidden="true" focusable="false">
         <!-- PHONE uses a 2-unit outside stroke. Mask the inner half to leave the paper and art visible. -->
@@ -344,7 +347,7 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
       motor control system that bring each participant’s sleep data to life.</p>
     <button id="chime-art" class="work-photo" type="button" aria-pressed="false" aria-label="点击或依次卷起五指转动风铃，展开照片" lang="zh-CN">
       <span class="work-media">
-        <img src="por-exhibition.jpg" width="1706" height="1279" draggable="false" alt="展览现场">
+        <img src="somnaria-installation.webp" width="2160" height="1618" draggable="false" alt="Somnaria">
       </span>
     </button>
     <svg id="chime-sound" viewBox="-400 -340 800 680" aria-hidden="true">
@@ -541,13 +544,13 @@ body[data-revealed]:not(.is-entry){--camera-bottom:20dvh}
 /* Keep the down gesture available without displaying its cue. */
 .work-cue,#down-guide{display:none;position:absolute;left:50%;opacity:.8}
 .work-cue{--cue-size:clamp(32px,min(8.8dvh,16vw),144px);--cue-width:var(--cue-size);
-  top:13%;transform:translate(-50%,-50%);width:var(--cue-width);height:var(--cue-size)}
+  top:calc(var(--home-edge) + var(--home-type) * .6);transform:translate(-50%,-50%);width:var(--cue-width);height:var(--cue-size)}
 body:is([data-revealed=phone],[data-revealed=chime]):not(.is-entry,.unlocked,[data-panel]) #unlock-hand,
 body[data-revealed=bb]:not(.is-entry,.unlocked,[data-panel]) #pet-bb{display:block}
 #down-guide{bottom:var(--preview-bottom);transform:translateX(-50%);
   height:clamp(34px,min(11.5dvh,17vw),164px);width:auto;pointer-events:none;color:#a99975}
 @media(max-aspect-ratio:1/1){
-  .work-cue{top:19%;--cue-size:min(14vw,8dvh)}
+  .work-cue{--cue-size:min(14vw,8dvh)}
   #down-guide{bottom:16dvh}
 }
 #unlock-hand{pointer-events:none;overflow:visible;fill:#fff7d6;stroke:currentColor;
@@ -746,7 +749,7 @@ body[data-panel=contact] #room-stage{visibility:hidden}
 .back,.pocket{background-position:center bottom;background-size:100% 169.15888%}
 .back{clip-path:polygon(1.7% 0,98.3% 0,93% 5%,72% 45%,69.5% 54%,30.5% 54%,28% 45%,7% 5%)}
 .pocket{clip-path:polygon(0 0,1.8% 0,6% 3.6%,8% 6.2%,28.5% 47%,30.5% 53.6%,69.5% 53.6%,71.5% 47%,92% 6.2%,94% 3.6%,98.2% 0,100% 0,100% 100%,0 100%)}
-.stationery{inset:3% 4%;width:92%;height:90%;background:white;box-shadow:0 6px 20px #72583622}
+.stationery{inset:12% 0 auto;margin-inline:auto;width:67.7728%;height:auto;aspect-ratio:1967/1118;box-shadow:0 6px 20px #72583622}
 .flap{top:auto;bottom:99.9%;height:69.15888%;transform-origin:50% 100%;
   background-position:center top;background-size:100% 244.59459%}
 /* Travel and rotation overlap. The letter and the envelope then separate
@@ -759,7 +762,7 @@ body[data-panel=contact] #room-stage{visibility:hidden}
 .opening .flap{animation:mail-unfold .58s 1.24s cubic-bezier(.37,0,.63,1) both}
 .departing .stationery{background:transparent;box-shadow:none;filter:drop-shadow(0 5px 9px #7258361f)}
 .paper-face,.paper-reverse{position:absolute;inset:0;transform-origin:0 0}
-.paper-face{background:white}
+.stationery,.paper-face{background:white url(contact-card.png) center/100% 100% no-repeat}
 .paper-reverse{background:white}
 .opening .stationery{animation:mail-drift 3.06s 1.24s both}
 @keyframes mail-enter{
@@ -791,6 +794,6 @@ body[data-panel=contact] #room-stage{visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=593c524411ae"></script>
+<script type="module" src="app.js?v=af8a8bb204e2"></script>
 <script src="bird-overlay.js?v=bfe606c49afd"></script>
 </html>

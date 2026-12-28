@@ -27,6 +27,17 @@ for(const [name,button] of Object.entries(subjects)){
   mountAperture(button,name)
 }
 const receiver=createReceiver(subjects.phone)
+const snowAudio=document.querySelector('#home-snow')
+const pickupAudio=document.querySelector('#phone-pickup')
+function syncSnow(){
+  const home=document.body.matches('.is-entry.exploring:not([data-panel])')
+  if(!home||document.hidden)snowAudio.pause()
+  else if(snowAudio.paused)snowAudio.play().catch(()=>{})
+}
+new MutationObserver(syncSnow).observe(document.body,{attributes:true,attributeFilter:['class','data-panel']})
+document.addEventListener('visibilitychange',syncSnow)
+window.addEventListener('pagehide',()=>snowAudio.pause())
+window.addEventListener('pageshow',syncSnow)
 const baoboo=createBaoboo(subjects.bb.querySelector('#bb-shape'))
 const bbFilm=createFilm(subjects.bb,()=>new URL('./baoboo.mp4',import.meta.url).href)
 const chime=createWindChime(document.querySelector('#wind-wheel'),document.querySelector('#roll-guide'),
@@ -103,7 +114,13 @@ function setProject(open,calling=false){
   // The picture stays open when the hand comes down. A second gesture
   // only moves the receiver and never restarts the picture transition.
   const room=currentRoom()
-  if(room==='phone')receiver.set(calling,!open)
+  if(room==='phone'){
+    if(open&&(!unlocked||calling&&!subjects.phone.hasAttribute('data-lifted'))){
+      pickupAudio.currentTime=0
+      pickupAudio.play().catch(()=>{})
+    }
+    receiver.set(calling,!open)
+  }
   if(unlocked===open)return
   unlocked=open
   if(open)document.body.classList.add('has-unlocked-work')
@@ -203,10 +220,14 @@ async function flyLetter(){
       clipPath:'polygon(100% 0,'+edge(c)+',100% 100%)',
       transform:reflect(c)
     })),timing))
+    // Lift the folded edge, then bank and recede towards the upper left.
     const flight=sheet.animate([
-      {translate:'0 0',rotate:'0deg'},
-      {translate:'calc(-55vw - 70%) -16%',rotate:'-5deg'}
-    ],{delay:205,duration:665,easing:'cubic-bezier(.46,0,.68,.66)',fill:'both'})
+      {translate:'0 0',rotate:'0deg',scale:1},
+      {offset:.22,translate:'1vw -5dvh',rotate:'1 -.3 .6 15deg',scale:.98},
+      {offset:.45,translate:'-7vw -17dvh',rotate:'1 -.5 .6 38deg',scale:.85},
+      {offset:.7,translate:'-27vw -31dvh',rotate:'1 -.6 .4 55deg',scale:.59},
+      {translate:'-63vw -62dvh',rotate:'1 -.45 -.3 74deg',scale:.24}
+    ],{delay:135,duration:810,easing:'cubic-bezier(.38,0,.64,.78)',fill:'both'})
     animations.push(flight)
     await flight.finished
   }finally{
@@ -297,6 +318,7 @@ function startExploring(){
   const scene=params.get('scene')
   if(Object.hasOwn(subjects,scene))entry.visit(scene)
   else if(scene==='about'||scene==='contact')navigate(scene)
+  syncSnow()
   if(scene==='phone'&&params.get('demo')==='1')previewPhone()
 }
 
