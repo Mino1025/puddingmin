@@ -15,13 +15,14 @@ export function roomHand(landmarks,world,width,height){
   const base=centre([5,9,13,17]),tip=centre([8,12,16,20])
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
   const size=Math.max(distance(centre([0]),base),distance(centre([5]),centre([17])))
-  if(size<.043||measureRoll(world).progress>.49)return null
+  const roll=measureRoll(world)
+  if(size<.043||roll.progress>.49)return null
   // Measure in mirrored screen pixels. Translation cancels out at the wrist.
   const wrist=centre([0]),knuckles=centre([5,9,13,17,6,10,14,18])
   const tilt=Math.atan2(knuckles.x-wrist.x,wrist.y-knuckles.y)*180/Math.PI
   const dx=Math.abs(tip.x-base.x),up=base.y-tip.y
   return {
-    ...palm,size,tilt,
+    ...palm,size,tilt,wrist,open:roll.open,
     raised:up>size*.23&&Math.abs(tilt)<68,
     flat:dx>size*.35&&dx>Math.abs(up)*.9,
     touchX:palm.x*.3+tip.x*.7,touchY:palm.y*.3+tip.y*.7
@@ -69,9 +70,14 @@ function swipe(history,h,now){
 }
 
 export function createRoomGestures(){
-  let tracks=[],quietUntil=0
+  let tracks=[],quietUntil=0,watchingFilm=false
   function reset(until=0){tracks=[];quietUntil=until}
-  function update(hands,now,bb){
+  function update(hands,now,bb,canPet=true){
+    // Never carry a half-finished turn across a click or a camera unlock.
+    if(watchingFilm!==(bb&&!canPet)){
+      watchingFilm=bb&&!canPet
+      tracks=[]
+    }
     if(now<quietUntil)return ''
     // Match by position. A palm seen edge-on can change Left/Right labels
     // several times during a single stroke, or drop out during a fast swipe.
@@ -94,14 +100,22 @@ export function createRoomGestures(){
         t={history:[],pet:petStroke(),strokingUntil:0}
         tracks.push(t)
       }
+      if(bb&&now-t.time>180){
+        t.readySince=t.turn=null
+        if(watchingFilm)t.origin=null
+      }
       t.x=h.x;t.y=h.y;t.time=now
       t.history=t.history.filter(p=>now-p.time<490)
       if(bb){
         const contact=onHead(h.touchX,h.touchY)
-        if(contact&&h.flat&&(!h.raised||t.origin==null))t.strokingUntil=now+370
+        // Keep guarding sideways strokes after unlock, even outside the crown.
+        if(h.flat&&(!h.raised||Math.abs(h.tilt)>54||t.origin==null)){
+          t.strokingUntil=now+370
+          if(contact)t.contactUntil=now+370
+        }
         // Fingers can travel just beyond the edge before turning back.
         // Count that turn only after the hand has touched the crown.
-        if(now<t.strokingUntil&&h.touchY>-.32&&h.touchY<.07){
+        if(canPet&&now<t.contactUntil&&h.touchY>-.32&&h.touchY<.07){
           const x=Math.max(-.24,Math.min(.24,h.touchX))
           if(t.pet.move(x,h.touchY,now)&&contact)action='pet'
         }
@@ -109,21 +123,35 @@ export function createRoomGestures(){
       if(!action)action=swipe(t.history,h,now)
       // One deliberate outward wrist turn commits one page. Translation, holding
       // the final angle and returning toward vertical never count as turns.
-      if(!h.raised||now<t.strokingUntil){
+      const shifted=bb&&t.origin!=null&&Math.hypot(h.wrist.x-t.anchor.x,h.wrist.y-t.anchor.y)>h.size*.85
+      if(!h.raised||now<t.strokingUntil||bb&&(!h.open||shifted||Math.abs(h.tilt)>54)){
         t.origin=null
+        t.readySince=t.turn=null
       }else if(!action){
-        if(t.origin==null&&Math.abs(h.tilt)<=15){
-          t.origin=h.tilt
-          t.since=now
+        if(t.origin==null){
+          if(Math.abs(h.tilt)>15)t.readySince=null
+          else{
+            t.readySince??=now
+            if(!watchingFilm||now-t.readySince>=100){
+              t.origin=h.tilt
+              t.anchor=h.wrist
+              t.since=now
+              t.readySince=t.turn=null
+            }
+          }
         }
         if(t.origin!=null){
           const angle=h.tilt-t.origin
+          if(Math.abs(angle)<30||Math.abs(h.tilt)<25)t.turn=null
           if(Math.abs(angle)<4){
             t.since=now
           }else if(now-t.since>950){
             t.origin=null
           }else if(now-t.since>=55&&Math.abs(angle)>=30&&Math.abs(h.tilt)>=25){
-            action=angle<0?'left':'right'
+            const direction=angle<0?'left':'right'
+            // A hand rotating into a pet passes through this angle briefly.
+            if(t.turn?.direction!==direction||Math.abs(t.turn.angle-angle)>10)t.turn={direction,time:now,angle}
+            if(!bb||now-t.turn.time>=60)action=direction
           }
         }
       }

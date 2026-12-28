@@ -88,6 +88,7 @@ window.homeBirdReady = (async () => {
   const approachY = perchY + (bodyY - soleY) * scale;
   let previous, elapsed = 0;
   function play(now) {
+    if (document.body.dataset.panel === 'about') return;
     if (reduced.matches || !document.body.classList.contains("is-entry")) {
       canvas.style.transform = "";
       draw(28);
@@ -119,6 +120,11 @@ window.homeBirdReady = (async () => {
     }
     if (shown < 28) requestAnimationFrame(play);
   }
+  window.aboutBirdFrame = frame => {
+    elapsed = flightMs + 15 * landingStepMs;
+    canvas.style.transform = '';
+    draw(frame);
+  };
   stage.prepend(toes);
   stage.appendChild(canvas);
   document.addEventListener("home-ready", () => requestAnimationFrame(play), {once:true});

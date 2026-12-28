@@ -9,7 +9,8 @@ const smooth=(a,b,t)=>{
 const gates={
   phone:{x:-29,y:236},
   chime:{x:-12,y:-183},
-  bb:{x:211,y:-146}
+  bb:{x:211,y:-146},
+  twenty:{x:-29,y:372}
 }
 
 export function createCamera(scene,snow){

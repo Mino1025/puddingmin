@@ -1,6 +1,6 @@
-import {createRoomGestures,onHead,petStroke,roomHand} from './room-gestures.js?v=98242fdd10b2'
+import {createRoomGestures,onHead,petStroke,roomHand} from './room-gestures.js?v=1723bf02c58a'
 
-const order=['phone','chime','bb']
+const order=['phone','bb','chime','twenty']
 
 export function createRoomControls(entry,wake){
   const detect=createRoomGestures()
@@ -15,7 +15,8 @@ export function createRoomControls(entry,wake){
   const papers={
     phone:[stage.querySelector('main'),stage.querySelector('#call-guide')],
     chime:[stage.querySelector('#wind-chime')],
-    bb:[stage.querySelector('#bb-page')]
+    bb:[stage.querySelector('#bb-page')],
+    twenty:[stage.querySelector('#twenty-page')]
   }
   let progress=0,slide=null,frame=0,drag=null
   function clearSlide(){
@@ -68,7 +69,7 @@ export function createRoomControls(entry,wake){
   // Let the wheel, BB petting area and the player retain their own drags.
   stage.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||entry.active||slide||!document.body.dataset.revealed||
-      e.target.closest('#wind-wheel,#bb-controls,#pet-bb'))return
+      e.target.closest('#wind-wheel,#bb-controls,#pet-bb,#twenty-film'))return
     if(e.target.closest('#bb-art')&&!awake()&&onHead((e.clientX-innerWidth/2)/Math.min(innerWidth,innerHeight),
         (e.clientY-innerHeight/2)/Math.min(innerWidth,innerHeight)))return
     drag={id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -154,7 +155,7 @@ export function createRoomControls(entry,wake){
       if(!room||entry.active)return false
       if(frame||drag)return true
       const hands=result.landmarks.map((lm,i)=>roomHand(lm,result.worldLandmarks[i],width,height)).filter(Boolean)
-      const action=detect.update(hands,now,room==='bb'&&!awake()&&window.scrollY<2)
+      const action=detect.update(hands,now,room==='bb',!awake()&&window.scrollY<2)
       return action?act(action):!!slide
     }
   }

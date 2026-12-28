@@ -4,8 +4,8 @@ import {createCallGuide,phoneOffset} from './call-guide.js?v=7c3e911c3d89'
 import {createReceiver} from './receiver.js?v=c7bb5d4bfacf'
 import {mountAperture,createBaoboo} from './work-art.js?v=d76389d5ec52'
 import {createFilm} from './bb-film.js?v=65912571f567'
-import {createEntry} from './entry.js?v=249430d47a36'
-import {createRoomControls} from './room-controls.js?v=4e187d2aa0cd'
+import {createEntry} from './entry.js?v=8051f17f6673'
+import {createRoomControls} from './room-controls.js?v=70d5bd91bc35'
 import {createWindChime} from './wind-chime.js?v=53b0469c7c21'
 const params=new URLSearchParams(location.search)
 const capture=false
@@ -15,12 +15,17 @@ document.body.classList.toggle('capture',capture)
 const gestures=true
 // A shared scene link is a destination for Start, never an automatic entry.
 const startHome=gestures
-let chimeActive=false,bbActive=false
-const inPhone=()=>gestures&&!entry.active&&!chimeActive&&!bbActive
+let chimeActive=false,bbActive=false,twentyActive=false
+const twentyFilm=document.querySelector('#twenty-film')
+function stopTwenty(){
+  twentyFilm.pause()
+  if(twentyFilm.readyState)twentyFilm.currentTime=0
+}
+const inPhone=()=>gestures&&!entry.active&&!chimeActive&&!bbActive&&!twentyActive
 document.body.classList.toggle('has-scenes',gestures)
 const paper=document.querySelector('#room-paper')
 const subjects={phone:document.querySelector('#telephone'),bb:document.querySelector('#bb-art'),chime:document.querySelector('#chime-art')}
-const currentRoom=()=>chimeActive?'chime':bbActive?'bb':'phone'
+const currentRoom=()=>twentyActive?'twenty':chimeActive?'chime':bbActive?'bb':'phone'
 const labels={}
 for(const [name,button] of Object.entries(subjects)){
   labels[name]=button.getAttribute('aria-label')
@@ -47,6 +52,8 @@ let visit=0
 async function displayScene(home){
   document.body.classList.toggle('is-chime',chimeActive)
   document.body.classList.toggle('is-bb',bbActive)
+  document.body.classList.toggle('is-twenty',twentyActive)
+  if(!twentyActive)stopTwenty()
   // Keep the artwork in place on the way back. A late decode from a previous
   // visit must never bring its subject into the next room.
   const current=++visit
@@ -55,6 +62,12 @@ async function displayScene(home){
   delete document.body.dataset.revealed
   if(home||!gestures)return
   const room=currentRoom()
+  if(twentyActive){
+    document.body.dataset.revealed=room
+    if(!twentyFilm.src)twentyFilm.src=new URL('./twenty.mp4',import.meta.url).href
+    twentyFilm.play().catch(()=>{}) // Native controls remain available when autoplay is blocked.
+    return
+  }
   const artwork=subjects[room].querySelector('.work-media > *')
   if(!lateral)await Promise.allSettled([paper.decode(),artwork.decode?.(),document.fonts.load('22px "Bootzy TM"')])
   if(current!==visit)return
@@ -102,18 +115,19 @@ async function prepareHome(){
 const homeReady=prepareHome()
 
 const idleHint=Array.from(msg.childNodes)
-const homeHint=[document.createTextNode('对准一扇门放大 · 红门电话 · 黄门风铃 · 橙门 BB')]
+const homeHint=[document.createTextNode('对准门窗放大 · 红门电话 · 黄门风铃 · 橙门 BB · 下方蓝窗 twenty')]
 const phoneHint=[document.createTextNode('伸出拇指和小指，收起中间三指，在电话附近稍停')]
 const chimeHint=[document.createTextNode('从小指到拇指依次卷起，再张开 · 也可拖动圆环旋转')]
 const bbHint=[document.createTextNode('任意一只手放平，在 BB 头顶来回抚摸，播放视频')]
 const filmHint=[document.createTextNode('已展开 · 按 Esc 收起视频')]
 const projectHint=[document.createTextNode('已解锁 · 按 Esc 收起照片')]
 let unlocked=false
-const currentHint=()=>entry.active?homeHint:unlocked?(bbActive?filmHint:projectHint):chimeActive?chimeHint:bbActive?bbHint:gestures?phoneHint:idleHint
+const currentHint=()=>entry.active?homeHint:twentyActive?filmHint:unlocked?(bbActive?filmHint:projectHint):chimeActive?chimeHint:bbActive?bbHint:gestures?phoneHint:idleHint
 function setProject(open,calling=false){
   // The picture stays open when the hand comes down. A second gesture
   // only moves the receiver and never restarts the picture transition.
   const room=currentRoom()
+  if(room==='twenty')return
   if(room==='phone'){
     if(open&&(!unlocked||calling&&!subjects.phone.hasAttribute('data-lifted'))){
       pickupAudio.currentTime=0
@@ -139,13 +153,14 @@ for(const [name,button] of Object.entries(subjects)){
     if(!e.defaultPrevented&&document.body.dataset.revealed===name&&!entry.active&&!entry.travelling)setProject(!unlocked)
   })
 }
-let contactAfterReturn=false
+let panelAfterReturn=null
 const entry=createEntry(startHome,(home,destination)=>{
   setProject(false)
   chime.reset(true)
   roomControls.reset()
   chimeActive=!home && destination==='chime'
   bbActive=!home && destination==='bb'
+  twentyActive=!home && destination==='twenty'
   displayScene(home)
   markPage(home?"home":"works")
   const url=new URL(location.href)
@@ -162,9 +177,10 @@ const entry=createEntry(startHome,(home,destination)=>{
   tracked.length=0
   points=[]
   draw()
-  if(home&&contactAfterReturn){
-    contactAfterReturn=false
-    navigate('contact')
+  if(home&&panelAfterReturn){
+    const nextPanel=panelAfterReturn
+    panelAfterReturn=null
+    navigate(nextPanel)
   }
 })
 const roomControls=createRoomControls(entry,()=>setProject(true))
@@ -248,9 +264,13 @@ async function navigate(name){
   const body=document.body
   const panel=name==='contact'||name==='about'
   const fromPanel=body.dataset.panel
+  if(fromPanel==='about'){
+    if(name==='about')return
+    clearAbout()
+  }
   // Use the existing return flight. Only open the letter once the castle is home.
-  if(name==='contact'&&!entry.active){
-    contactAfterReturn=true
+  if(panel&&!entry.active){
+    panelAfterReturn=name
     delete body.dataset.panel
     roomControls.reset()
     entry.returnHome()
@@ -264,6 +284,11 @@ async function navigate(name){
   if(panel){
     body.dataset.panel=name
     markPage(name)
+    if(name==='about'){
+      entry.releaseHand()
+      entry.advance(-1)
+      startAbout()
+    }
     if(name==='contact'){
       entry.releaseHand()
       entry.advance(-1)
@@ -302,7 +327,7 @@ window.addEventListener('keydown',e=>{
   if(document.body.dataset.panel){
     if(['Escape','Backspace'].includes(e.key)){e.preventDefault();navigate('home')}
     if(e.target===document.body||e.key==='Escape'||e.key==='Backspace')e.stopImmediatePropagation()
-  }else if(!entry.active&&!entry.travelling&&!e.target.closest('#bb-controls')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  }else if(!entry.active&&!entry.travelling&&!e.target.closest('#bb-controls,#twenty-film')&&['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault()
     roomControls.act(e.key==='ArrowLeft'?'right':'left')
   }
@@ -316,7 +341,7 @@ function startExploring(){
   entry.explore()
   for(const el of document.querySelectorAll('#keyhole,#room-stage,#home-labels'))el.inert=false
   const scene=params.get('scene')
-  if(Object.hasOwn(subjects,scene))entry.visit(scene)
+  if(scene==='twenty'||Object.hasOwn(subjects,scene))entry.visit(scene)
   else if(scene==='about'||scene==='contact')navigate(scene)
   syncSnow()
   if(scene==='phone'&&params.get('demo')==='1')previewPhone()
@@ -379,9 +404,173 @@ function updatePreviewTips(hands=[]){
   }
   while(previewTips.childElementCount>count)previewTips.lastElementChild.remove()
 }
+// One target per printed fingertip. The two hands may arrive separately.
+const about=document.querySelector('#about-page')
+const exitCue=document.querySelector('#home-gesture').cloneNode(true)
+exitCue.id='about-exit'
+exitCue.setAttribute('aria-label','握拳缩小，返回首页')
+about.append(exitCue)
+const fistSince=[null,null]
+let waitForRelease=false
+function exitAbout(){
+  if(about.hasAttribute('data-closing'))return
+  about.dataset.closing=''
+  openAboutTimer=setTimeout(()=>{
+    navigate('home')
+    // Releasing the exit fist must not zoom straight back into a window.
+    waitForRelease=true
+  },matchMedia('(prefers-reduced-motion: reduce)').matches?0:360)
+}
+const row=about.querySelector('.about-rings')
+const flyer=about.querySelector('canvas')
+const rings=letters.map((letter,i)=>{
+  const ring=document.createElement('button')
+  ring.type='button'
+  ring.setAttribute('aria-label',letter+' '+(i+1))
+  ring.onclick=()=>{
+    if(!stream&&about.dataset.phase==='align'&&i===placed.indexOf(false)){
+      placeLetter(i)
+      paintAbout()
+    }
+  }
+  row.append(ring)
+  return ring
+})
+const placed=letters.map(()=>false),nearSince=[],spots=[]
+let flightFrame,openAboutTimer
+function measureAbout(){
+  rings.forEach((ring,i)=>{
+    const box=row.getBoundingClientRect()
+    const r=parseFloat(getComputedStyle(ring).width)/2
+    spots[i]={x:box.left+r+i*(box.width-2*r)/9,y:box.top+box.height/2,r}
+  })
+}
+function clearAbout(){
+  cancelAnimationFrame(flightFrame)
+  clearTimeout(openAboutTimer)
+  delete about.dataset.closing
+  fistSince.fill(null)
+  waitForRelease=false
+  delete about.dataset.phase
+  placed.fill(false)
+  nearSince.length=0
+  tracked.length=points.length=0
+  ctx.clearRect(0,0,w,h)
+  flyer.hidden=true
+  for(const ring of rings){
+    ring.className=''
+    ring.disabled=true
+  }
+  window.aboutBirdFrame?.(28)
+}
+function startAbout(){
+  clearAbout()
+  about.dataset.phase='flight'
+  measureAbout()
+  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+  const bird=document.querySelector('#home-bird')
+  const start=bird?.getBoundingClientRect()
+  const began=performance.now()
+  const ink=flyer.getContext('2d')
+  function fly(now){
+    const t=motion?Math.max(now-began,0):2600
+    const first=spots[0],last=spots[9]
+    const u=Math.min(1,t/710),pass=(t-710)/1480
+    const x0=start?start.left+start.width/2:w*.4
+    const y0=start?start.top+start.height*.4:h*.56
+    const lift=Math.min(h*.15,w*.12)
+    const turn=u*u*(3-2*u)
+    const x=t<710?x0+(first.x-x0)*turn:
+      first.x+(last.x-first.x)*pass+Math.max(0,pass-1)**2*w*4
+    const y=t<710?y0+(first.y-first.r*1.6-y0)*turn-lift*Math.sin(u*Math.PI):
+      first.y-first.r*(1.6+.46*Math.sin(pass*Math.PI*3))-Math.max(0,pass-1)*h*.7
+    if(bird&&window.aboutBirdFrame&&motion){
+      window.aboutBirdFrame(7+Math.floor(t/66)%6)
+      ink.clearRect(0,0,384,216)
+      ink.drawImage(bird,0,0)
+      flyer.hidden=false
+      flyer.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-40%) scaleX('+(u<.78?-1:1)+')'
+    }
+    for(let i=0;i<10;i++)if(pass*9>=i)rings[i].classList.add('shown')
+    if(t<2600)flightFrame=requestAnimationFrame(fly)
+    else{
+      flyer.hidden=true
+      about.dataset.phase='align'
+      rings.forEach(ring=>ring.disabled=false)
+    }
+  }
+  fly(began)
+}
+function placeLetter(i){
+  placed[i]=true
+  rings[i].classList.add('filled')
+  rings[i].disabled=true
+  if(placed.every(Boolean)){
+    about.dataset.phase='complete'
+    openAboutTimer=setTimeout(()=>{
+      about.dataset.phase='open'
+      tracked.length=points.length=0
+    },650)
+  }
+}
+function paintAbout(result){
+  ctx.clearRect(0,0,w,h)
+  ctx.globalAlpha=1
+  const now=performance.now(),tips=[]
+  if(result&&video.videoWidth&&about.dataset.phase==='align'){
+    const hands=result.landmarks.map((hand,i)=>({hand,right:result.handedness[i][0].categoryName==='Right'}))
+    if(hands.length===2){
+      hands.sort((a,b)=>b.hand[0].x-a.hand[0].x)
+      hands[0].right=false
+      hands[1].right=true
+    }
+    const s=Math.min(w/video.videoWidth,h/video.videoHeight)
+    for(const {hand,right} of hands)tipIds.forEach((id,j)=>{
+      const {x,y}=hand[id]
+      tips[right?5+j:4-j]=[w/2+(.5-x)*video.videoWidth*s,h/2+(y-.5)*video.videoHeight*s]
+    })
+  }
+  spots.forEach(({x,y,r},i)=>{
+    const tip=tips[i]
+    if(!placed[i]&&tip){
+      const p=points[i]=tip.map((v,k)=>tracked[i]?points[i][k]*.35+v*.65:v)
+      tracked[i]=true
+      if(Math.abs(p[0]-x)<r*1.22&&Math.abs(p[1]-y)<r*2.1){
+        nearSince[i]??=now
+        if(now-nearSince[i]>110)placeLetter(i)
+      }else nearSince[i]=null
+      if(!placed[i])circle(i,...p,r)
+    }else{
+      tracked[i]=false
+      nearSince[i]=null
+    }
+    if(placed[i])circle(i,x,y,r)
+  })
+}
+about.addEventListener('wheel',event=>event.stopPropagation(),{passive:true})
+window.addEventListener('resize',()=>{
+  if(about.dataset.phase){
+    measureAbout()
+    paintAbout()
+  }
+})
 function draw(result){
+  if(document.body.dataset.panel==='about'&&about.dataset.phase!=='open'){
+    updatePreviewTips(result?.landmarks)
+    paintAbout(result)
+    return
+  }
   if(document.body.dataset.panel){
-    if(result&&homeControl(panelHands(result),1,performance.now(),panelEntry).returning)navigate("home")
+    if(!result)return
+    const hands=panelHands(result),now=performance.now()
+    const returning=homeControl(hands,1,now,panelEntry).returning
+    if(document.body.dataset.panel==='about'){
+      hands.forEach((hand,i)=>{
+        if(hand?.kind==='fist')fistSince[i]??=now
+        else fistSince[i]=null
+      })
+      if(returning||fistSince.some(start=>start!=null&&now-start>=240))exitAbout()
+    }else if(returning)navigate('home')
     return
   }
   updatePreviewTips(result?.landmarks)
@@ -433,7 +622,7 @@ function draw(result){
       const {returning}=homeControl(phone||rolling?[null,null]:poses,unit,now,entry)
       if(returning&&!entry.travelling)return entry.returnHome()
     }
-    if(!chimeActive&&!bbActive&&!unlocked)msg.textContent=hands.length?'已识别 '+hands.length+' 只手':entry.active?homeHint[0].textContent:gestures?phoneHint[0].textContent:'请将手放入画面'
+    if(!twentyActive&&!chimeActive&&!bbActive&&!unlocked)msg.textContent=hands.length?'已识别 '+hands.length+' 只手':entry.active?homeHint[0].textContent:gestures?phoneHint[0].textContent:'请将手放入画面'
   }
   const match=calling?guide.update(phone,now,w,h):null
   ctx.clearRect(0,0,w,h)
@@ -451,12 +640,16 @@ function draw(result){
     ctx.globalAlpha=result&&!targets[i] ? .25 : 1
     circle(i,...points[i],radius)
   })
-  if(chimeActive||bbActive||entry.travelling){
+  if(twentyActive||chimeActive||bbActive||entry.travelling){
     ctx.globalAlpha=1
     return
   }
   if(gestures && entry.active){
     if(result){
+      if(waitForRelease){
+        waitForRelease=poses.some(hand=>hand?.kind==='fist')
+        return
+      }
       entry.track(poses[1]||poses[0])
       const {delta,status}=homeControl(poses,Math.min(w,h),performance.now(),entry)
       entry.advance(delta)
@@ -529,7 +722,7 @@ button.onclick=async()=>{
     }
     cameraLabel.textContent='stop exploring'
     button.setAttribute('aria-pressed','true')
-    if(chimeActive||bbActive)msg.replaceChildren(...currentHint())
+    if(twentyActive||chimeActive||bbActive)msg.replaceChildren(...currentHint())
     loop()
   }catch(e){
     stop()

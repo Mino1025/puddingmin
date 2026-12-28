@@ -14,11 +14,11 @@
 <link rel="modulepreload" href="frame.js?v=bd387435b0f0">
 <link rel="modulepreload" href="snow.js?v=101e427e0f3a">
 <link rel="modulepreload" href="towers.js?v=a6e507ef2220">
-<link rel="modulepreload" href="entrance-camera.js?v=2d6f8eeefb57">
-<link rel="modulepreload" href="entry.js?v=249430d47a36">
+<link rel="modulepreload" href="entrance-camera.js?v=47ded825b180">
+<link rel="modulepreload" href="entry.js?v=8051f17f6673">
 <link rel="modulepreload" href="finger-roll.js?v=0ff4ac97670e">
-<link rel="modulepreload" href="room-gestures.js?v=98242fdd10b2">
-<link rel="modulepreload" href="room-controls.js?v=4e187d2aa0cd">
+<link rel="modulepreload" href="room-gestures.js?v=1723bf02c58a">
+<link rel="modulepreload" href="room-controls.js?v=70d5bd91bc35">
 <link rel="modulepreload" href="wind-chime.js?v=53b0469c7c21">
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="castle-scene.png">
@@ -64,6 +64,14 @@ button{border:0;padding:0;background:transparent;color:inherit;font:inherit;curs
 button:disabled{cursor:wait}
 p{margin:0;line-height:1.6;letter-spacing:.05em}
 footer{pointer-events:none;position:fixed;inset:0;z-index:4}
+:root{--home-shade:rgb(26 28 49 / 34%)}
+/* Keep the Start artwork above the same veil used for About. */
+body.has-scenes.is-entry::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:13;
+  background:var(--home-shade);opacity:0;transition:opacity .52s}
+body.has-scenes.is-entry:not(.exploring)::after{opacity:1}
+body.has-scenes.is-entry:not(.exploring) footer{z-index:14}
+@media(prefers-reduced-motion:reduce){body.has-scenes.is-entry::after{transition:none}}
 footer p:not([role=alert]){display:none}
 footer p[role=alert]{position:absolute;bottom:11%;left:50%;transform:translateX(-50%);
   background:#fff7d6;color:#38281c;padding:6px}
@@ -89,6 +97,7 @@ body.is-entry{background:#ecf9ff;--ink:#514f70;--paper:#ecf9ff}
 #keyhole button{position:absolute;transform:translate(-50%,-50%);--glow:#ff9b75;
   width:max(44px,7.3125%);height:max(44px,13%);border:0;border-radius:0;background:transparent;padding:0;cursor:zoom-in}
 #keyhole .chime-window{width:max(44px,5%);height:max(44px,11%);--glow:#fff6a3}
+#keyhole .twenty-window{width:max(44px,5%);height:max(42px,10%);--glow:#d6e6ff}
 #keyhole .bb-window{width:max(44px,4.375%);height:max(48px,11%);--glow:#ffab53}
 #keyhole button::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side,var(--glow),transparent);
   opacity:0;transition:opacity .18s;pointer-events:none}
@@ -146,7 +155,25 @@ body[data-revealed]:not(.is-entry) .work-photo{pointer-events:auto}
   body[data-revealed] .work-line{transition:stroke var(--reveal-photo)}
   #call-guide:not(.tracking) image{transition:opacity .26s ease}
 }
-:is(.is-chime,.is-bb) :is(main,#call-guide){visibility:hidden}
+#twenty-page{display:none;position:absolute;inset:0;background:#f6f1dc var(--room-paper) center/cover no-repeat}
+.is-twenty #twenty-page,body:has(#entry[data-opening=twenty]) #twenty-page,#twenty-page[data-sliding]{display:block}
+#twenty-page article{display:grid;place-items:center}
+.twenty-screen{position:relative;width:min(48vw,92.44dvh);aspect-ratio:16/9;pointer-events:auto;
+  --edge:clamp(10px,1.65vw,32px);
+  --fade:transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent;
+  mask-image:linear-gradient(to right,var(--fade)),linear-gradient(to bottom,var(--fade));
+  mask-composite:intersect}
+.twenty-screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+  backdrop-filter:blur(clamp(4px,.6vw,12px));
+  --rim:#000,transparent calc(1.8 * var(--edge)),transparent calc(100% - 1.8 * var(--edge)),#000;
+  mask-image:linear-gradient(to right,var(--rim)),linear-gradient(to bottom,var(--rim))}
+.twenty-screen:is(:hover,:focus-within)::after{bottom:0;clip-path:inset(0 0 58px)}
+.twenty-screen:is(:hover,:focus-within){--edge:6px}
+#twenty-film{display:block;width:100%;height:100%;object-fit:contain;pointer-events:auto}
+#twenty-film:fullscreen{width:100%;height:100%;max-height:none}
+@media(max-aspect-ratio:1/1){.twenty-screen{width:62.4vw}}
+body[data-revealed=twenty]:not(.is-entry,[data-panel]) .side-guide{display:block}
+:is(.is-chime,.is-bb,.is-twenty) :is(main,#call-guide){visibility:hidden}
 #bb-page,#wind-chime{display:none;position:fixed;inset:0;place-items:center;isolation:isolate}
 .is-bb #bb-page,body:has(#entry[data-opening=bb]) #bb-page{display:grid}
 .is-chime #wind-chime,body:has(#entry[data-opening=chime]) #wind-chime{display:grid}
@@ -215,10 +242,11 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
   :is(#call-guide,#roll-guide){--reveal-delay:.52s;--reveal-time:.55s}
   body[data-revealed=phone] :is(#project,#call-guide),
   body[data-revealed=chime] :is(#chime-project,#roll-guide),
+  body[data-revealed=twenty] #twenty-page article,
   body[data-revealed=bb] #bb-project{
     opacity:1;animation:room-reveal var(--reveal-time,.88s) ease-in-out var(--reveal-delay,.22s) backwards}
   /* A quick return should take the current view back through the door. */
-  .has-scenes.is-entry :is(#project,#bb-project,#chime-project){animation-play-state:paused}
+  .has-scenes.is-entry :is(#project,#bb-project,#chime-project,#twenty-page article){animation-play-state:paused}
 }
 @keyframes curl-finger{
   0%,14%,70%,100%{transform:translate(0,0)}
@@ -282,6 +310,13 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
     </button>
   </article>
 </div></main>
+<section id="twenty-page" aria-labelledby="twenty-title">
+  <article class="work-layout" lang="en">
+    <h1 id="twenty-title">twenty<br>(04)</h1>
+    <h2>MOVING IMAGE<br>VIDEO</h2>
+    <div class="twenty-screen"><video id="twenty-film" aria-label="twenty" controls muted playsinline loop preload="none"></video></div>
+  </article>
+</section>
 <section id="bb-page" aria-label="BB">
   <article id="bb-project" class="work-layout" lang="en" aria-labelledby="bb-title">
     <h1 id="bb-title">BAOBOO<br>(02)</h1>
@@ -434,6 +469,7 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
     <button type="button" data-gate="phone" aria-label="放大红色门进入电话页"></button>
     <button type="button" data-gate="chime" class="chime-window" aria-label="放大黄色门进入风铃页"></button>
     <button type="button" data-gate="bb" class="bb-window" aria-label="放大橙色门进入 BB 页"></button>
+    <button type="button" data-gate="twenty" class="twenty-window" aria-label="放大下方蓝色窗户进入 twenty"></button>
   </div>
 </section>
 <div id="frame-layer" aria-hidden="true">
@@ -460,7 +496,11 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
     <g transform="translate(32 5) scale(.9)"><path class="cue-palm"/></g>
   </svg>
 </button>
-<section id="about-page" aria-label="About"><div>puddingmin</div></section>
+<section id="about-page" aria-label="About">
+  <div class="about-rings" role="group" aria-label="puddingmin"></div>
+  <canvas hidden aria-hidden="true" class="about-bird" width="384" height="216"></canvas>
+  <p class="about-content" lang="en">A student at ShanghaiTech University<br> exploring entertainment design.</p>
+</section>
 <section id="contact-page" aria-label="Contact">
   <button id="letter" type="button" aria-label="重播打开信封的动画">
     <div class="mail-body">
@@ -528,7 +568,7 @@ body[data-revealed]:not(.is-entry){--camera-bottom:20dvh}
   --hand-width:min(5.036dvh,clamp(32px,2.833vw,88px));
   width:var(--hand-width);height:auto;overflow:visible;fill:#fff7d6}
 /* Keep the Illustrator outline's 17 anchors so the curled fingers unfold individually. */
-#home-gesture,.cue-palm{
+#home-gesture,#about-exit,.cue-palm{
   --open-hand:path("M51.54 32.66 C51.71 39.4 53.6 45.45 53.12 51.55 52.3 61.97 44.51 69.33 35.11 70.81 24.27 72.51 16.43 66.85 11.26 57.78 8.38 52.72 -7.69 31.67 7.02 31.33 7.02 31.33 -.08 11.54 -.08 11.54 -.68 9.86 1.13 6.84 2.57 6.42 4.68 5.82 7.87 6.7 8.75 9.01 11.53 16.38 13.73 23.39 17.45 30.94 21.04 24.52 8.05 .37 18.49 0 26.11 -.26 24.36 20.4 28.4 28.6 32.96 22.91 23.46 .85 33.11 .82 35.26 .82 37.59 2.45 37.78 5.35 37.78 5.35 39.23 27.07 39.23 27.07 39.28 27.83 41.97 28.48 42.29 28.14 42.29 28.14 45.32 13.12 45.32 13.12 45.79 10.81 48.82 9.2 50.75 9.75 58.16 11.85 51.28 22.59 51.54 32.66 Z");
   --fist:path("M50.5 32.5 C50.7 38.5 52.2 43 49.7 48 46.2 56 40 59 33 59.5 22 61 14 56 9 49 5 44 -1 31 5.5 28 5.5 28 4.8 21.5 4.8 21.5 4.4 17.9 6 15.6 9.3 15.4 12.5 15.1 15.32 16.9 15.5 19.35 15.8 21 15.4 22 16.25 23.5 16.2 19.5 14.9 11.5 22.1 11.3 28.3 11.3 27.5 18.5 28.5 22.5 28.9 18.3 27.2 11.8 34.2 12.3 37.6 12.4 39.5 14.5 39.7 17.8 39.7 17.8 40.2 23 40.2 23 40.3 23.8 40.4 24.5 40.9 23.8 40.9 23.8 41.1 22 41.1 22 41.4 19 44.1 17.7 46.8 18.7 51.2 19.3 50.5 26.3 50.5 32.5 Z")}
 .is-entry.exploring #home-gesture{display:block}
@@ -738,6 +778,51 @@ body[data-revealed]:not(.is-entry) #camera-frame{bottom:19dvh;--preview-width:mi
 body[data-panel=contact] #contact-page,body[data-panel=about] #about-page{display:grid}
 body[data-panel] :is(#camera-frame,#home-gesture,#camera,body>canvas){visibility:hidden}
 #about-page{font:clamp(42px,9vw,160px)/1 'Bootzy TM',sans-serif;color:#6d624d}
+#about-page{
+  background:var(--home-shade);animation:about-shade .52s both}
+@keyframes about-shade{from{background-color:transparent}}
+#about-page:not([data-phase=open]) .about-content{display:none}
+.about-content{position:absolute;top:calc(50% + min(5vw,8dvh));margin:0;width:90%;
+  color:#fff9e1;text-align:center;text-wrap:balance;font:clamp(17px,min(2.2vw,4.4dvh),42px)/1.22 'Bootzy TM',sans-serif;
+  text-shadow:0 1px 8px #17193099}
+#about-page[data-phase=open] .about-content{animation:about-arrive .52s both}
+#about-exit{display:none;position:absolute;left:50%;top:calc(var(--home-edge) + var(--home-type) * .6);
+  translate:-50% -50%;width:min(5.036dvh,clamp(28px,2.833vw,88px));fill:#fff7d6;overflow:visible;pointer-events:none}
+#about-page[data-phase=open] #about-exit{display:block}
+#about-exit .palm{d:var(--fist)}
+#about-exit .folds{fill:none;stroke:#a29b83;stroke-width:1.7;stroke-linecap:round}
+@media(prefers-reduced-motion:no-preference){
+  #about-exit{animation:about-grip 2.6s ease-in-out infinite}
+  #about-exit .palm{animation:close-palm 2.6s ease-in-out infinite}
+  #about-exit .folds{animation:close-fingers 2.6s ease-in-out infinite}
+  #about-page[data-closing],body:has(#about-page[data-closing])>canvas{animation:about-shrink .36s ease-in both}
+}
+@keyframes close-palm{0%,20%,100%{d:var(--open-hand)}56%,84%{d:var(--fist)}}
+@keyframes close-fingers{0%,42%,100%{opacity:0}56%,84%{opacity:.85}}
+@keyframes about-grip{0%,20%,100%{scale:1}60%,84%{scale:.76}0%,84%,100%{opacity:0}12%,70%{opacity:1}}
+@keyframes about-shrink{to{scale:.65;opacity:0}}
+@keyframes about-arrive{from{opacity:0;transform:translateY(10px)}}
+body[data-panel=about] :is(#home-bird,#bird-toes,#room-stage){visibility:hidden}
+body[data-panel=about]:has(#about-page)>canvas,
+body[data-panel=about]:has(#about-page:not([data-phase=open])) #camera-frame{visibility:visible;z-index:11}
+#about-page .about-bird{position:absolute;inset:0 auto auto 0;width:clamp(90px,11vw,23dvh);height:auto;pointer-events:none}
+#about-page{overflow:hidden}
+.about-rings{display:flex;gap:min(1.03vw,1.84dvh);align-items:center}
+.about-rings button{box-sizing:border-box;width:min(4.2vw,7.48dvh);aspect-ratio:1;
+  border:clamp(1px,.13vw,2.5px) solid #fff9e1;border-radius:50%;opacity:0;
+  transform:translateY(-22%) scale(.45);transition:opacity .2s,transform .38s cubic-bezier(.2,.9,.3,1.32),border-color .18s;
+  box-shadow:0 0 9px #fff5c71a}
+.about-rings button.shown{opacity:1;transform:none}
+.about-rings button.filled{border-color:transparent;box-shadow:0 0 16px #fff5c766}
+@media(max-aspect-ratio:1/1){
+  .about-rings{gap:1vw}
+  .about-rings button{width:7.8vw}
+  .about-content{top:calc(50% + 4vw + 18px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #about-page,#about-page[data-phase=open] .about-content{animation:none}
+  .about-rings button{transition:none}
+}
 #contact-page{overflow:clip;background:transparent}
 body[data-panel=contact] #room-stage{visibility:hidden}
 /* The fold in 1.png is at y=296 on an 800 x 724 preview. */
@@ -794,6 +879,6 @@ body[data-panel=contact] #room-stage{visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=af8a8bb204e2"></script>
-<script src="bird-overlay.js?v=bfe606c49afd"></script>
+<script type="module" src="app.js?v=daed896530b2"></script>
+<script src="bird-overlay.js?v=7b242d560981"></script>
 </html>
