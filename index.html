@@ -18,7 +18,7 @@
 <link rel="modulepreload" href="entry.js?v=8051f17f6673">
 <link rel="modulepreload" href="finger-roll.js?v=0ff4ac97670e">
 <link rel="modulepreload" href="room-gestures.js?v=1723bf02c58a">
-<link rel="modulepreload" href="room-controls.js?v=70d5bd91bc35">
+<link rel="modulepreload" href="room-controls.js?v=9d27d2bafc39">
 <link rel="modulepreload" href="wind-chime.js?v=53b0469c7c21">
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="castle-scene.png">
@@ -457,7 +457,19 @@ body:not(:has(#camera[aria-pressed=true])) #roll-guide,.unlocked #roll-guide,#ro
 </svg>
 </div>
 <!-- 各子页的后续作品放在对应容器内，按文档顺序向下排。空容器不占高度。 -->
-<div id="phone-content" class="room-content"></div>
+<section id="phone-content" class="room-content" lang="en" aria-labelledby="project-title">
+  <div class="por-info">
+    <div>
+      <p><span>Time</span>2026.03–2026.06</p>
+      <p><span>My Role</span>game design<br>art &amp; visual design<br>creative coding</p>
+    </div>
+    <p><span>Description</span>Por Una Cabeza is a narrative-driven mystery puzzle game in which players take on the role of a journalist working late at a newspaper office in Buenos Aires. A modified push-button telephone sits beside the screen, its red lamp flashing with each incoming call. Players lift the handset to hear anonymous voices, record clues, relay information, and dial numbers found in desk notes to access a voicemail archive. As they piece together the evidence, they gradually uncover the truth behind a bizarre death.</p>
+  </div>
+  <div class="por-images">
+    <img src="por-installation.jpg" width="1279" height="1706" alt="Modified push-button telephone next to the game monitor">
+    <img src="por-start.png" width="2560" height="1440" alt="Por Una Cabeza title screen with Start and Decline options">
+  </div>
+</section>
 <div id="chime-content" class="room-content"></div>
 <div id="bb-content" class="room-content"></div>
 <section id="entry" aria-label="首页">
@@ -699,6 +711,32 @@ body[data-lateral] #room-stage :is(.work-layout,#call-guide,#roll-guide,.work-cu
 #room-stage{position:relative;height:100vh;height:100dvh;overflow:clip}
 .has-scenes #room-stage :is(main,#bb-page,#wind-chime,#call-guide,#project){position:absolute}
 .room-content{display:none;position:relative;background-attachment:fixed}
+body[data-revealed=phone]:not(.is-entry) #room-paper{display:block;position:fixed;inset:0;
+  width:100%;height:100%;object-fit:cover;pointer-events:none}
+body[data-revealed=phone]:not(.is-entry) .phone-art,#phone-content{background:none}
+#phone-content{box-sizing:border-box;padding:0 var(--home-side) 1.55vw;
+  color:#6d624d;font:clamp(13px,1.05vw,27px)/1.06 'Bootzy TM',sans-serif}
+#phone-content p{margin:0;font:inherit}
+.por-info{display:grid;grid-template-columns:25% 1fr;gap:3.3%;width:49%;margin:max(0px,4.45vw - 6.25dvh) 0 0 auto}
+.por-info span{display:block;opacity:.62}
+.por-info div{display:flex;flex-direction:column;justify-content:space-between;gap:1em}
+.por-info>p{text-align:justify}
+.por-info>p span{margin-bottom:1em}
+.por-images{display:grid;grid-template-columns:27fr 64fr;gap:.8vw;width:74.5%;margin:4vw 0 0 auto}
+.por-images img{display:block;width:100%;height:auto}
+body[data-revealed=phone].reading-phone:not(.is-entry) :is(#home-labels,.side-guide){visibility:hidden}
+@media(max-aspect-ratio:1/1),(max-width:820px){
+  #phone-content{padding:0 4vw 4vw;font-size:clamp(15px,2.2vw,21px);line-height:1.17}
+  .por-info{width:100%;margin-top:0;grid-template-columns:30% 1fr;gap:5%}
+  .por-info div{justify-content:flex-start;gap:2em}
+  .por-images{width:100%;margin-top:7vw;gap:2vw}
+  body[data-revealed=phone].reading-phone #camera-frame{visibility:hidden}
+}
+@media(max-width:540px){
+  .por-info,.por-images{grid-template-columns:1fr;gap:6vw}
+  .por-info div{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+  .por-images img:first-child{width:65%;justify-self:end}
+}
 body:not(.is-entry)[data-revealed=phone] #phone-content,
 body:not(.is-entry)[data-revealed=chime] #chime-content,
 body:not(.is-entry)[data-revealed=bb] #bb-content{display:flow-root}
@@ -880,6 +918,6 @@ body[data-panel=contact] #room-stage{visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=b4abb0d8b18c"></script>
+<script type="module" src="app.js?v=134472edd69f"></script>
 <script src="bird-overlay.js?v=7b242d560981"></script>
 </html>

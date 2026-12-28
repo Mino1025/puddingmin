@@ -12,6 +12,10 @@ export function createRoomControls(entry,wake){
   let finger=null,moved=false
 
   const stage=document.querySelector('#room-stage')
+  const reading=()=>document.body.classList.toggle('reading-phone',
+    document.body.dataset.revealed==='phone'&&window.scrollY>innerHeight*.45)
+  window.addEventListener('scroll',reading,{passive:true})
+  window.addEventListener('resize',reading)
   const papers={
     phone:[stage.querySelector('main'),stage.querySelector('#call-guide')],
     chime:[stage.querySelector('#wind-chime')],
@@ -114,7 +118,10 @@ export function createRoomControls(entry,wake){
     if(action==='down'){
       // Retain some of the previous screen for context. The browser stops
       // at the end of the current room, even when it has only one screen.
-      window.scrollBy({top:Math.round(innerHeight*.85),behavior:reduced.matches?'instant':'smooth'})
+      const top=room==='phone'&&window.scrollY<2
+        ?stage.querySelector('#project-title').getBoundingClientRect().top-innerWidth*.0225
+        :Math.round(innerHeight*.85)
+      window.scrollBy({top,behavior:reduced.matches?'instant':'smooth'})
       return true
     }
     if(frame||drag)return false
