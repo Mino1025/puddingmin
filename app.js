@@ -81,6 +81,10 @@ displayScene(startHome)
 const createControl=gestureControl
 const tracked=[]
 let homeControl=homeGestures()
+const zoomHintKey='puddingmin.homeZoomLearned'
+try{
+  if(localStorage.getItem(zoomHintKey)==='1')document.body.classList.add('learned-zoom')
+}catch{} // Storage can be unavailable in private or local previews.
 let zoom=createControl()
 const previewTips=document.querySelector('#preview-tips')
 const cameraToggle=document.querySelector('#camera-toggle')
@@ -653,6 +657,12 @@ function draw(result){
       entry.track(poses[1]||poses[0])
       const {delta,status}=homeControl(poses,Math.min(w,h),performance.now(),entry)
       entry.advance(delta)
+      // Only a camera gesture that actually enters a window teaches zoom.
+      // Reduced motion skips the flight and opens the room immediately.
+      if(delta>0&&(entry.travelling||!entry.active)&&!document.body.classList.contains('learned-zoom')){
+        document.body.classList.add('learned-zoom')
+        try{localStorage.setItem(zoomHintKey,'1')}catch{}
+      }
       msg.textContent=status
     }
   }else if(gestures){
