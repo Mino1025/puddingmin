@@ -107,6 +107,7 @@ for(const [name,button] of Object.entries(subjects)){
     if(!e.defaultPrevented&&document.body.dataset.revealed===name&&!entry.active&&!entry.travelling)setProject(!unlocked)
   })
 }
+let contactAfterReturn=false
 const entry=createEntry(startHome,(home,destination)=>{
   setProject(false)
   chime.reset(true)
@@ -129,6 +130,10 @@ const entry=createEntry(startHome,(home,destination)=>{
   tracked.length=0
   points=[]
   draw()
+  if(home&&contactAfterReturn){
+    contactAfterReturn=false
+    navigate('contact')
+  }
 },chimeActive?'chime':bbActive?'bb':'phone')
 const roomControls=createRoomControls(entry,()=>setProject(true))
 
@@ -207,6 +212,14 @@ async function navigate(name){
   const body=document.body
   const panel=name==='contact'||name==='about'
   const fromPanel=body.dataset.panel
+  // Use the existing return flight. Only open the letter once the castle is home.
+  if(name==='contact'&&!entry.active){
+    contactAfterReturn=true
+    delete body.dataset.panel
+    roomControls.reset()
+    entry.returnHome()
+    return
+  }
   if(fromPanel===name&&name==='contact'){replayLetter();return}
   homeControl=homeGestures()
   roomControls.reset()
@@ -215,7 +228,11 @@ async function navigate(name){
   if(panel){
     body.dataset.panel=name
     markPage(name)
-    if(name==='contact')replayLetter()
+    if(name==='contact'){
+      entry.releaseHand()
+      entry.advance(-1)
+      replayLetter()
+    }
   }else{
     delete body.dataset.panel
     if(name==='home'&&!entry.active)entry.returnHome()
@@ -240,6 +257,8 @@ nav.addEventListener('click',e=>{
   if(name)navigate(name)
 })
 document.querySelector('#letter').onclick=replayLetter
+// Do not let the castle's window-level zoom handler move the paper backdrop.
+document.querySelector('#contact-page').addEventListener('wheel',event=>event.stopPropagation(),{passive:true})
 for(const cue of document.querySelectorAll('.side-guide')){
   cue.onclick=()=>roomControls.act(cue.dataset.direction)
 }

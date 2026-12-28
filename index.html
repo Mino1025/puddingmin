@@ -114,8 +114,8 @@ body[data-revealed]:not(.is-entry) .work-photo{pointer-events:auto}
 .work-line{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .work-photo[aria-pressed=true] .photo-field{opacity:1}
 .work-photo[aria-pressed=true] .work-line{stroke:#faf6e3}
-#telephone[aria-pressed=true] .phone-line{animation:phone-outline-fade .6s ease-in-out 2s forwards}
-@keyframes phone-outline-fade{from{opacity:1}to{opacity:0}}
+.work-photo[aria-pressed=true] .work-line{animation:work-outline-fade .6s ease-in-out 1s forwards}
+@keyframes work-outline-fade{from{opacity:1}to{opacity:0}}
 /* Keep the snap targets measurable. Only the canvas paints tracked fingertips. */
 #call-guide circle{visibility:hidden}
 #call-guide.tracking image,.unlocked #call-guide image{opacity:0}
@@ -637,7 +637,7 @@ body:not(.is-entry)[data-revealed=bb] #bb-content{display:flow-root}
 .has-scenes #home-labels{display:flex;z-index:12}
 #home-labels button{pointer-events:auto;min-height:32px;transform:translateY(calc((1em - 32px)/2))}
 #home-labels button[aria-current]{font-style:italic}
-body:is([data-panel],:not(.is-entry)) #home-labels{mix-blend-mode:normal;color:#191810}
+body:is([data-panel=about],:not(.is-entry)) #home-labels{mix-blend-mode:normal;color:#191810}
 body:is([data-panel],:not(.is-entry)) #home-labels span{opacity:1!important}
 body:has(#entry[data-opening]) #home-labels button{pointer-events:none}
 body .work-layout p{display:none}
@@ -684,8 +684,8 @@ body[data-revealed]:not(.is-entry) #camera-frame{bottom:19dvh;--preview-width:mi
 body[data-panel=contact] #contact-page,body[data-panel=about] #about-page{display:grid}
 body[data-panel] :is(#camera-frame,#home-gesture,#camera,body>canvas){visibility:hidden}
 #about-page{font:clamp(42px,9vw,160px)/1 'Bootzy TM',sans-serif;color:#6d624d}
-#contact-page{overflow:clip}
-body[data-panel=contact] :is(#entry,#room-stage){visibility:hidden}
+#contact-page{overflow:clip;background:transparent}
+body[data-panel=contact] #room-stage{visibility:hidden}
 #letter{width:min(55vw,75dvh);aspect-ratio:660/464;position:relative}
 @media(max-aspect-ratio:1/1){#letter{width:80vw}}
 .mail-body,.back,.pocket,.hinge,.flap,.stationery{
@@ -735,6 +735,6 @@ body[data-panel=contact] :is(#entry,#room-stage){visibility:hidden}
   #letter :is(.hinge,.back,.pocket){display:none}
 }
 </style>
-<script type="module" src="app.js?v=62e6a662edb6"></script>
+<script type="module" src="app.js?v=36ca15e4f8b9"></script>
 <script src="bird-overlay.js?v=c64b68c2701b"></script>
 </html>
